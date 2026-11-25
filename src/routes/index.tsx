@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Header, Footer } from "@/ecfs/Chrome";
 import { FacilityExperience, Hero } from "@/ecfs/Hero";
-import { Services, Industries, WhyECFS, Process, FAQ } from "@/ecfs/Sections";
+import { Services, Industries, WhyECFS, Process, TrackRecord, FAQ } from "@/ecfs/Sections";
 import { ClientLogoMarquee, Testimonials } from "@/ecfs/Testimonials.tsx";
 import { AssessmentBand } from "@/ecfs/PageVisuals";
 import { VideoShowcase } from "@/ecfs/Media";
@@ -23,6 +23,7 @@ function Index() {
         <WhyECFS />
         <VideoShowcase />
         <Process />
+        <TrackRecord />
         <Testimonials />
         <FacilityExperience />
         <FAQ />

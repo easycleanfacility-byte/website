@@ -1,5 +1,6 @@
 import { company, faqs, managingDirector } from "./content";
 import { photos, type FacilityImage } from "./imagery";
+import { certifications, reportedFigures } from "./proof";
 
 type ShareImage = FacilityImage & { width?: number; height?: number };
 // Default link-preview image for social shares (closest stock photo to the 1.91:1 card shape).
@@ -55,6 +56,21 @@ const organization = {
   telephone: company.tel,
   email: company.email,
   logo: "/ecfs-logo.png",
+  // Shares the proof module with the home-page Track record section; empty entries stay out.
+  ...(certifications.length > 0 && {
+    hasCredential: certifications.map((c) => ({
+      "@type": "EducationalOccupationalCredential",
+      name: c.name,
+      recognizedBy: { "@type": "Organization", name: c.issuer },
+      ...(c.href && { url: c.href }),
+    })),
+  }),
+  ...(reportedFigures.staffDeployed.value && {
+    numberOfEmployees: {
+      "@type": "QuantitativeValue",
+      description: reportedFigures.staffDeployed.value,
+    },
+  }),
 };
 export const managingDirectorSchema = {
   "@type": "Person",

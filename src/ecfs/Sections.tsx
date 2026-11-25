@@ -18,6 +18,7 @@ import {
   services,
   company,
 } from "./content";
+import { certifications, proofStats, registrations } from "./proof";
 
 export function SectionTag({
   children,
@@ -418,6 +419,76 @@ export function ManagingDirector() {
               ))}
             </ul>
           </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function TrackRecord() {
+  return (
+    <section id="track-record" className="py-16 md:py-24">
+      <div className="site-wrap">
+        <div className="reveal mb-10 max-w-2xl md:mb-12">
+          <SectionTag>Track record</SectionTag>
+          <h2 className="section-title">Registered, compliant and accountable.</h2>
+          <p className="mt-5 text-base leading-relaxed text-muted-foreground">
+            The facts behind our service: how long we have operated, what we cover and the
+            registrations you can check before you sign.
+          </p>
+        </div>
+        <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {proofStats.map((stat) => (
+            <div key={stat.label} className="card-lift reveal flex flex-col p-5 md:p-6">
+              <dt className="order-2 mt-2 text-sm font-bold">{stat.label}</dt>
+              <dd className="order-1 font-display text-3xl font-extrabold text-deep-aqua md:text-4xl">
+                {stat.value}
+              </dd>
+              {stat.detail && (
+                <dd className="order-3 mt-1 text-xs leading-relaxed text-muted-foreground">
+                  {stat.detail}
+                </dd>
+              )}
+            </div>
+          ))}
+        </dl>
+        <div className="reveal mt-5 grid gap-5 lg:grid-cols-2">
+          {[
+            { title: "Certifications", items: certifications },
+            { title: "Statutory registrations", items: registrations },
+          ]
+            .filter((group) => group.items.length > 0)
+            .map((group) => (
+              <div key={group.title} className="card-lift p-6 md:p-7">
+                <h3 className="text-lg font-bold">{group.title}</h3>
+                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {group.items.map((c) => (
+                    <li key={c.name} className="flex gap-3 rounded-2xl bg-secondary/70 p-3.5">
+                      <span className="icon-chip size-9 shrink-0 rounded-xl bg-card">
+                        <ShieldCheck size={18} aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 text-sm">
+                        <strong className="block">
+                          {c.href ? (
+                            <a href={c.href} className="underline-offset-2 hover:underline">
+                              {c.name}
+                            </a>
+                          ) : (
+                            c.name
+                          )}
+                        </strong>
+                        <span className="block text-xs text-muted-foreground">{c.issuer}</span>
+                        {c.detail && (
+                          <span className="mt-0.5 block text-xs break-all text-muted-foreground">
+                            {c.detail}
+                          </span>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
         </div>
       </div>
     </section>
