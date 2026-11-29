@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { blogPosts } from "@/ecfs/blog";
-import { areas, company, faqs, guarantee, industries, secondary, services } from "@/ecfs/content";
+import { areas, company, faqs, industries, secondary, services } from "@/ecfs/content";
 import { aboutPage, details } from "@/ecfs/pages";
 import { pageUrl } from "@/ecfs/seo";
+import { glossary } from "@/ecfs/glossary";
+import { keyFacts } from "@/ecfs/facts";
 import { sitePages } from "@/ecfs/site-pages";
 
 type Entry = { name: string; path: string; text: string };
@@ -14,18 +16,12 @@ export function llmsText() {
   return [
     `# ${company.name} (ECFS)`,
     "",
-    `> ${company.legal} provides integrated facility management in ${company.coverage.country}: housekeeping, commercial cleaning, MEP maintenance, pest control and PF/ESIC-compliant manpower under one contract. Operating since ${company.since}, with a head office in Ahmedabad and a regional office in Bhubaneswar.`,
+    `> ${company.legal} provides integrated facility management in ${company.coverage.country}: housekeeping, commercial cleaning, pest control, labour contracting and PF/ESIC-compliant manpower under one contract. Operating since ${company.since}, with a head office in Ahmedabad and a regional office in Bhubaneswar.`,
     "",
     "## Key facts",
-    `- Legal name: ${company.legal} (CIN ${company.cin}, GST ${company.gst})`,
-    `- Operating since: ${company.since}`,
-    `- Coverage: ${company.coverage.label}`,
-    `- Head office: ${company.head}`,
-    `- Regional office: ${company.regional}`,
-    `- Phone: ${company.phone}; customer care: ${company.care}; email: ${company.email}`,
-    `- Hours: ${company.hours}; 24/7 response for contracted clients`,
-    "- Staff are screened, background-checked and trained; registered for PF and ESIC",
-    `- Guarantee: ${guarantee}`,
+    ...keyFacts.map((f) => `- ${f.label}: ${f.value}`),
+    `- Customer care: ${company.phone} (same as the main number)`,
+    `- Full fact sheet: ${pageUrl("/about#key-facts")}`,
     "",
     "## Main pages",
     list([
@@ -40,6 +36,9 @@ export function llmsText() {
         .filter((d) => d.slug === "careers")
         .map((d) => ({ name: d.name, path: `/${d.slug}`, text: d.text })),
     ]),
+    "",
+    "## Glossary",
+    list(glossary.map((t) => ({ name: t.term, path: `/glossary#${t.id}`, text: t.definition }))),
     "",
     "## Services",
     list([...services, ...secondary].map((s) => ({ ...s, path: `/${s.slug}` }))),

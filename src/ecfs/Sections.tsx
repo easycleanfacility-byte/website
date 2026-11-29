@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import {
   ArrowUpRight,
   BadgeCheck,
+  MapPin,
   MessageCircleQuestion,
   Phone,
   Plus,
@@ -9,6 +10,7 @@ import {
 } from "lucide-react";
 import { imageFor, photos, portraits } from "./imagery";
 import {
+  areas,
   differentiators,
   faqs,
   industries,
@@ -17,6 +19,7 @@ import {
   secondary,
   services,
   company,
+  homeCopy,
 } from "./content";
 import { certifications, proofStats, registrations } from "./proof";
 
@@ -136,7 +139,7 @@ export function DirectoryCards({ items }: { items: DirectoryItem[] }) {
 const featuredServices = [
   "integrated-facility-management",
   "housekeeping-services",
-  "mep-maintenance",
+  "commercial-cleaning",
 ].flatMap((slug) => services.filter((item) => item.slug === slug));
 const otherServices = services.filter((s) => !featuredServices.includes(s));
 const featuredIndustries = [
@@ -221,13 +224,13 @@ export function Services({ directory = false }: { directory?: boolean }) {
           <SectionHeader
             tag="Core services"
             title="Everything your facility needs."
-            lead="Soft services, technical maintenance and manpower, available individually or together under one contract."
+            lead="Cleaning, support services and manpower, available individually or together under one contract."
           />
         ) : (
           <SectionHeader
             tag="What we do"
-            title="Services for every part of your facility."
-            lead="From daily housekeeping to 24/7 technical support, delivered by trained teams with a named supervisor."
+            title={homeCopy.servicesTitle}
+            lead={homeCopy.servicesLead}
             link={{ to: "/services", label: "View all services" }}
           />
         )}
@@ -276,8 +279,8 @@ export function Industries({ directory = false }: { directory?: boolean }) {
           ) : (
             <SectionHeader
               tag="Who we serve"
-              title="Built for the way your site runs."
-              lead="Offices, factories and hospitals each need different standards, schedules and skills. We plan for yours."
+              title={homeCopy.industriesTitle}
+              lead={homeCopy.industriesLead}
               link={{ to: "/industries", label: "View all industries" }}
             />
           )}
@@ -303,10 +306,9 @@ export function WhyECFS() {
         <div className="site-wrap relative grid gap-12 lg:grid-cols-[.85fr_1.15fr] lg:gap-16">
           <div className="reveal" data-reveal="left">
             <SectionTag tone="dark">Why ECFS</SectionTag>
-            <h2 className="section-title">One partner. Clear accountability.</h2>
+            <h2 className="section-title">{homeCopy.whyTitle}</h2>
             <p className="mt-5 max-w-md text-base leading-relaxed text-on-ink/75">
-              Your premises, your hygiene standards and your staff compliance, managed as one
-              operation with a single point of contact.
+              {homeCopy.whyLead}
             </p>
             <div className="relative mt-8 overflow-hidden rounded-3xl">
               <img
@@ -357,7 +359,7 @@ export function Process() {
       <div className="site-wrap">
         <div className="reveal mb-12 max-w-2xl">
           <SectionTag>How we work</SectionTag>
-          <h2 className="section-title">From assessment to audit, in five steps.</h2>
+          <h2 className="section-title">{homeCopy.processTitle}</h2>
         </div>
         <ol className="reveal-watch relative grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
           <span
@@ -431,10 +433,9 @@ export function TrackRecord() {
       <div className="site-wrap">
         <div className="reveal mb-10 max-w-2xl md:mb-12">
           <SectionTag>Track record</SectionTag>
-          <h2 className="section-title">Registered, compliant and accountable.</h2>
+          <h2 className="section-title">{homeCopy.trackRecordTitle}</h2>
           <p className="mt-5 text-base leading-relaxed text-muted-foreground">
-            The facts behind our service: how long we have operated, what we cover and the
-            registrations you can check before you sign.
+            {homeCopy.trackRecordLead}
           </p>
         </div>
         <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
@@ -495,51 +496,41 @@ export function TrackRecord() {
   );
 }
 
-export function Proof() {
+/** Service locations grid, shown on the Services page (the old /service-areas page redirects here). */
+export function ServiceAreas() {
   return (
-    <section id="proof" className="py-16 md:py-24">
-      <div className="site-wrap">
-        <SectionTag>Company &amp; compliance</SectionTag>
-        <div className="grid gap-5 lg:grid-cols-2">
-          <div className="card-lift reveal p-7 md:p-9">
-            <h2 className="section-title">Compliance on every deployment.</h2>
-            <p className="mt-5 text-sm leading-relaxed text-muted-foreground md:text-base">
-              Incorporated under the Companies Act, 2013. Led by Managing Director Mr. Prafulla
-              Behera.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-2 text-xs font-bold">
-              <span className="rounded-full bg-secondary px-3.5 py-2">CIN {company.cin}</span>
-              <span className="rounded-full bg-secondary px-3.5 py-2">GST {company.gst}</span>
+    <section id="service-areas" className="site-wrap scroll-mt-28 py-16 md:py-24">
+      <div className="reveal mb-10 max-w-2xl">
+        <SectionTag>Service areas</SectionTag>
+        <h2 className="section-title">Where we deliver these services.</h2>
+        <p className="section-lead mt-4">
+          {company.coverage.label} coverage from our head office in Ahmedabad and regional office in
+          Bhubaneswar. Don’t see your city? Tell us where your site is when you request an
+          assessment.
+        </p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {areas.map((area) => (
+          <Link
+            key={area.slug}
+            to="/$page"
+            params={{ page: area.slug }}
+            className="card-lift reveal group flex flex-col p-6"
+          >
+            <div className="mb-5 flex items-center justify-between">
+              <span className="icon-chip">
+                <MapPin size={20} aria-hidden="true" />
+              </span>
+              <ArrowUpRight
+                size={19}
+                className="text-deep-aqua transition-transform duration-300 group-hover:rotate-45"
+                aria-hidden="true"
+              />
             </div>
-          </div>
-          <div className="card-lift reveal p-7 md:p-9">
-            <ul className="grid gap-3">
-              {[
-                "Registered for PF and ESIC",
-                "Staff background verification and training",
-                "Bonded and insured operations",
-              ].map((item) => (
-                <li
-                  key={item}
-                  className="flex items-center gap-3 rounded-2xl bg-secondary/70 p-3.5 text-sm font-bold"
-                >
-                  <span className="icon-chip size-9 rounded-xl bg-card">
-                    <ShieldCheck size={18} aria-hidden="true" />
-                  </span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
-              <strong className="text-foreground">Mission:</strong> Deliver lasting value through
-              quality service. <strong className="text-foreground">Vision:</strong> Set the regional
-              standard for integrated facility management.
-            </p>
-            <p className="mt-3 flex items-center gap-2 text-sm font-bold text-deep-aqua">
-              <BadgeCheck size={18} aria-hidden="true" /> Service · Quality · Value
-            </p>
-          </div>
-        </div>
+            <h3 className="text-lg font-bold">{area.name}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{area.text}</p>
+          </Link>
+        ))}
       </div>
     </section>
   );

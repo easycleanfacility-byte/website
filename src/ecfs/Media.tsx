@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Play } from "lucide-react";
+import { homeCopy } from "./content";
 import { SectionTag } from "./Sections";
 import { showreel, type Clip } from "./videos";
 import { useVideoLightbox } from "./useVideoLightbox";
@@ -128,8 +129,8 @@ function VideoCard({
 
 /** "See our teams at work" gallery of looping clips that open in the full-screen player. */
 export function VideoShowcase({
-  title = "See our teams at work.",
-  lead = "Real routines, real equipment. Tap any clip to watch it full screen.",
+  title = homeCopy.videosTitle,
+  lead = homeCopy.videosLead,
 }: {
   title?: string;
   lead?: string;

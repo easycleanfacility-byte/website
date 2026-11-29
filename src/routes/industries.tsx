@@ -4,7 +4,7 @@ import { photos } from "@/ecfs/imagery";
 import { AssessmentBand, DetailFaqs, DetailOverview, PhotoMasthead } from "@/ecfs/PageVisuals";
 import { directoryContent } from "@/ecfs/page-content/directories";
 import { sitePages } from "@/ecfs/site-pages";
-import { faqPageSchema, headMeta, schemaScript } from "@/ecfs/seo";
+import { breadcrumbs, faqPageSchema, headMeta, schemaScript } from "@/ecfs/seo";
 import { Industries } from "@/ecfs/Sections";
 
 const page = sitePages["industries"];
@@ -12,7 +12,7 @@ const copy = directoryContent["industries"];
 export const Route = createFileRoute("/industries")({
   head: () => ({
     ...headMeta(`${page.headline} | ECFS`, page.description, "/industries"),
-    scripts: [schemaScript([faqPageSchema(copy.faqs)])],
+    scripts: [schemaScript([breadcrumbs(page.name, "/industries"), faqPageSchema(copy.faqs)])],
   }),
   component: IndustriesPage,
 });

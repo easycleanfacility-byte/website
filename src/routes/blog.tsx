@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Footer, Header } from "@/ecfs/Chrome";
 import { blogTopicKeys, blogTopics, postsForTopic, validateBlogSearch } from "@/ecfs/blog";
 import { PhotoMasthead } from "@/ecfs/PageVisuals";
 import { breadcrumbs, headMeta, schemaScript } from "@/ecfs/seo";
 
 const description =
-  "Practical guides on commercial cleaning, maintenance and choosing a facility management partner.";
+  "Practical guides for facility teams on commercial cleaning costs, housekeeping contracts, PF and ESIC compliance and choosing a facility management partner.";
 export const Route = createFileRoute("/blog")({
   validateSearch: validateBlogSearch,
   head: () => ({
@@ -28,11 +28,7 @@ function Blog() {
     <>
       <Header />
       <main id="main">
-        <PhotoMasthead title="Facility management blog" description={description} label="Blog">
-          <Link to="/maintenance-adviser" className="btn-pill btn-primary">
-            <Sparkles size={16} aria-hidden="true" /> Open maintenance adviser
-          </Link>
-        </PhotoMasthead>
+        <PhotoMasthead title="Facility management blog" description={description} label="Blog" />
         <section className="site-wrap py-14 md:py-20" aria-labelledby="blog-guides">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <h2 id="blog-guides" className="section-title">

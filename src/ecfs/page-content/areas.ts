@@ -5,12 +5,12 @@ export const areaPageContent: Record<string, PageContent> = {
     heading: "Facility management across Ahmedabad, run from our head office",
     overview: [
       "Ahmedabad is where our head office sits, at 102, Dev Primi on Corporate Road in Prahladnagar. The city’s premises vary widely: corporate offices and IT floors in the west, factories and warehouses on the industrial edges, schools and colleges, hospitals and clinics, and gated residential complexes with shared lobbies, lifts and gardens. Each of these needs a different mix of people, equipment and schedules.",
-      "For most Ahmedabad clients we combine soft services, hard services and manpower under one contract: daily housekeeping, mechanized floor cleaning, electrical, plumbing and HVAC upkeep, pest control, gardening and trained support staff. Residential societies often add common-area cleaning and water-tank cleaning, while factories lean on deep cleaning and labour supply with PF and ESIC handled for them.",
+      "For most Ahmedabad clients we combine soft services and manpower under one contract: daily housekeeping, mechanized floor cleaning, pest control, gardening and trained support staff. Residential societies often add common-area cleaning and water-tank cleaning, while factories lean on deep cleaning and labour supply with PF and ESIC handled for them.",
       "Because the head office is in the same city, our team can visit your premises for a free site assessment, agree the scope and SLA with you, and deploy screened, uniformed staff with a site supervisor. Daily checklists, quality audits and a monthly review keep standards visible, and you deal with one point of contact throughout.",
     ],
     included: [
       "Daily housekeeping for offices, institutions and residential common areas",
-      "Electrical, plumbing and HVAC maintenance under a single facility contract",
+      "Housekeeping, pest control and manpower under a single facility contract",
       "Industrial deep cleaning and labour supply for factories and warehouses",
       "Pest control for kitchens, offices, hospitals and residential towers",
       "Garden and landscape upkeep for societies, campuses and office entrances",
@@ -19,11 +19,11 @@ export const areaPageContent: Record<string, PageContent> = {
     faqs: [
       [
         "Do you provide facility management services in Ahmedabad?",
-        "Yes, our head office is in Prahladnagar, Ahmedabad, and we serve sites across the city. We manage housekeeping, MEP maintenance, pest control, gardening and manpower for offices, factories, institutions and residential complexes, either as individual services or combined under one contract with a single point of contact.",
+        "Yes, our head office is in Prahladnagar, Ahmedabad, and we serve sites across the city. We manage housekeeping, mechanized cleaning, pest control, gardening and manpower for offices, factories, institutions and residential complexes, either as individual services or combined under one contract with a single point of contact.",
       ],
       [
         "Can you manage housekeeping for a residential society in Ahmedabad?",
-        "Yes, we take on common-area housekeeping for residential complexes, covering lobbies, staircases, lifts, basements, parking areas and gardens. Water-tank cleaning, pest control and plumbing or electrical upkeep can be added, and the scope is agreed with the society after a free site assessment.",
+        "Yes, we take on common-area housekeeping for residential complexes, covering lobbies, staircases, lifts, basements, parking areas and gardens. Water-tank cleaning, pest control and gardening can be added, and the scope is agreed with the society after a free site assessment.",
       ],
       [
         "How quickly can you start facility services in Ahmedabad?",
@@ -39,15 +39,15 @@ export const areaPageContent: Record<string, PageContent> = {
     heading: "Dependable upkeep for Gandhinagar’s institutional campuses",
     overview: [
       "As Gujarat’s capital, Gandhinagar has a high share of government offices, institutional campuses, educational buildings and planned commercial premises. These sites tend to be spread out, with multiple blocks, long corridors, meeting halls, public-facing reception areas and extensive green spaces, and they expect disciplined, presentable staff who follow set routines.",
-      "ECFS supports these premises with daily housekeeping, washroom and pantry care, front-office and administrative manpower, electrical and plumbing maintenance, and scheduled gardening for lawns and planters. Larger campuses often benefit from mechanized floor cleaning for long corridors and halls, and periodic deep cleaning before inspections or events. Event housekeeping is available for conferences and functions held on site.",
+      "ECFS supports these premises with daily housekeeping, washroom and pantry care, front-office and administrative manpower, and scheduled gardening for lawns and planters. Larger campuses often benefit from mechanized floor cleaning for long corridors and halls, and periodic deep cleaning before inspections or events. Event housekeeping is available for conferences and functions held on site.",
       "Gandhinagar sites are coordinated from our Ahmedabad head office, which is a short drive away. We begin with a free site assessment, then prepare a proposal with a clear SLA, deploy background-checked and trained staff in uniform, and appoint a site supervisor who works through daily checklists. Monthly reviews and reports give your administration a written record of the work done, and our staffing is PF, ESIC and GST compliant.",
     ],
     included: [
       "Daily housekeeping for administrative blocks, corridors, halls and washrooms",
       "Front-office, pantry and administrative support staff for institutions",
       "Mechanized floor cleaning for large campuses and long corridors",
-      "Electrical and plumbing upkeep for offices and institutional buildings",
-      "Scheduled lawn, planter and landscape maintenance across campus grounds",
+      "Periodic deep cleaning before inspections, visits or events",
+      "Scheduled lawn, planter and landscape upkeep across campus grounds",
       "Event housekeeping for conferences, meetings and on-site functions",
     ],
     faqs: [
@@ -72,14 +72,14 @@ export const areaPageContent: Record<string, PageContent> = {
   "facility-management-gift-city": {
     heading: "Facility support for GIFT City’s corporate floors",
     overview: [
-      "GIFT City is a planned business and financial district in Gandhinagar, home to corporate offices, financial institutions and modern high-rise towers. Workplaces here typically have glass-fronted buildings, open-plan floors, meeting rooms, client-facing receptions and busy pantries, and they need cleaning and maintenance that happen quietly around working hours without disturbing teams or visitors.",
-      "Our work in GIFT City usually combines daily office housekeeping, pantry staff, washroom care, electrical, plumbing and HVAC upkeep, and scheduled pest control. Glass façade cleaning and floor polishing are available as specialised services, and front-office support can be added where a reception desk needs trained, presentable staff. Contracted clients also get 24/7 on-call support for urgent maintenance issues.",
-      "Sites in GIFT City are coordinated from our Ahmedabad head office. A free site assessment comes first, so we can understand floor plans, access rules and working hours. We then agree a proposal and SLA, deploy verified, uniformed staff with a site supervisor, and track the work through daily checklists, quality audits and monthly reporting. You get one point of contact for soft services, hard services and manpower.",
+      "GIFT City is a planned business and financial district in Gandhinagar, home to corporate offices, financial institutions and modern high-rise towers. Workplaces here typically have glass-fronted buildings, open-plan floors, meeting rooms, client-facing receptions and busy pantries, and they need cleaning and support services that happen quietly around working hours without disturbing teams or visitors.",
+      "Our work in GIFT City usually combines daily office housekeeping, pantry staff, washroom care and scheduled pest control. Glass façade cleaning and floor polishing are available as specialised services, and front-office support can be added where a reception desk needs trained, presentable staff. Contracted clients also get 24/7 on-call support for urgent service issues.",
+      "Sites in GIFT City are coordinated from our Ahmedabad head office. A free site assessment comes first, so we can understand floor plans, access rules and working hours. We then agree a proposal and SLA, deploy verified, uniformed staff with a site supervisor, and track the work through daily checklists, quality audits and monthly reporting. You get one point of contact for soft services and manpower.",
     ],
     included: [
       "Daily office housekeeping timed around working hours and meetings",
       "Pantry staff and front-office support for corporate floors",
-      "Electrical, plumbing and HVAC maintenance for office fit-outs",
+      "Washroom care and hygiene checks across office floors",
       "Scheduled pest control for pantries, workstations and service areas",
       "Glass façade and high-rise cleaning as a specialised service",
       "Floor and marble polishing for lobbies, receptions and corridors",
@@ -88,10 +88,6 @@ export const areaPageContent: Record<string, PageContent> = {
       [
         "Do you provide office cleaning in GIFT City?",
         "Yes, we provide daily and periodic office cleaning for corporate offices and financial institutions in GIFT City. Teams cover workstations, meeting rooms, receptions, washrooms and pantries, with schedules set around your working hours and access rules after a free site assessment.",
-      ],
-      [
-        "Can you handle MEP maintenance for an office in GIFT City?",
-        "Yes, we maintain electrical, plumbing and HVAC systems as part of a facility contract or on their own. Preventive maintenance is scheduled under the agreed SLA, and contracted clients have 24/7 on-call support for urgent issues, coordinated through a single point of contact.",
       ],
       [
         "Do you offer glass façade cleaning in GIFT City?",
@@ -106,16 +102,16 @@ export const areaPageContent: Record<string, PageContent> = {
   "facility-management-sg-highway": {
     heading: "Keeping SG Highway offices and showrooms presentable",
     overview: [
-      "SG Highway is one of Ahmedabad’s main commercial corridors, lined with office towers, business centres, car and retail showrooms, and hospitality premises. Many of these spaces are customer-facing, with large glass frontages, polished floors and display areas that need to look right from the moment doors open, while the offices above need dependable daily cleaning and building upkeep.",
-      "For SG Highway clients we typically provide office cleaning, showroom housekeeping before and after trading hours, mechanized floor care, and floor and marble polishing for lobbies and display floors. Glass façade cleaning keeps frontages clear, and preventive electrical, plumbing and HVAC maintenance reduces breakdowns in busy buildings. Pest control and pantry support can be added to the same contract.",
-      "Our head office in Prahladnagar is close to the corridor, which makes site assessments and supervisor visits straightforward. After a free assessment we agree an SLA covering frequencies and timings, deploy trained and uniformed staff, and appoint a site supervisor who works through daily checklists. Quality audits and monthly reviews keep standards consistent, and contracted clients have 24/7 on-call support for urgent maintenance.",
+      "SG Highway is one of Ahmedabad’s main commercial corridors, lined with office towers, business centres, car and retail showrooms, and hospitality premises. Many of these spaces are customer-facing, with large glass frontages, polished floors and display areas that need to look right from the moment doors open, while the offices above need dependable daily cleaning and support staff.",
+      "For SG Highway clients we typically provide office cleaning, showroom housekeeping before and after trading hours, mechanized floor care, and floor and marble polishing for lobbies and display floors. Glass façade cleaning keeps frontages clear for passing customers, and pest control and pantry support can be added to the same contract.",
+      "Our head office in Prahladnagar is close to the corridor, which makes site assessments and supervisor visits straightforward. After a free assessment we agree an SLA covering frequencies and timings, deploy trained and uniformed staff, and appoint a site supervisor who works through daily checklists. Quality audits and monthly reviews keep standards consistent, and contracted clients have 24/7 on-call support for urgent requests.",
     ],
     included: [
       "Office cleaning for towers and business centres along the corridor",
       "Showroom housekeeping scheduled before opening and after closing",
       "Mechanized floor care and marble polishing for display floors",
       "Glass façade and frontage cleaning for street-facing premises",
-      "Preventive electrical, plumbing and HVAC maintenance for busy buildings",
+      "Site supervision with daily checklists, quality audits and monthly reviews",
       "Pest control and pantry support added under the same contract",
     ],
     faqs: [
@@ -128,10 +124,6 @@ export const areaPageContent: Record<string, PageContent> = {
         "Yes, showroom cleaning can be scheduled before opening, after closing or both. We cover display floors, glass frontages, customer areas and washrooms, and add floor or marble polishing at agreed intervals so the space stays presentable for customers.",
       ],
       [
-        "Do you offer preventive maintenance for buildings on SG Highway?",
-        "Yes, we carry out preventive electrical, plumbing and HVAC maintenance under an agreed SLA. Scheduled checks help reduce breakdowns, and contracted clients have 24/7 on-call support for urgent issues, all managed through one point of contact.",
-      ],
-      [
         "What happens if I am not satisfied with the cleaning?",
         "Report the issue within 24 hours and we will re-service the affected area at no extra charge. Your site supervisor also works through daily checklists, and quality audits and monthly reviews help catch recurring problems before they affect your customers or staff.",
       ],
@@ -141,7 +133,7 @@ export const areaPageContent: Record<string, PageContent> = {
     heading: "Cleaning and staffing for Prahladnagar, close to our head office",
     overview: [
       "Prahladnagar is a busy commercial neighbourhood in western Ahmedabad, and it is also where our head office is located, at 102, Dev Primi on Corporate Road. The area has a mix of corporate offices, co-working floors, clinics, restaurants, retail units and residential buildings, many of them in multi-storey commercial complexes with shared lobbies, lifts and parking.",
-      "Local businesses here most often ask us for daily office cleaning, washroom and pantry care, housekeeping staff on deployment, pest control and routine electrical and plumbing repairs. Clinics and food outlets benefit from regular pest control and deep cleaning, and commercial complexes can contract common-area housekeeping for lobbies, staircases and basements. Manpower with managed payroll, PF and ESIC is available for businesses that prefer not to employ support staff directly.",
+      "Local businesses here most often ask us for daily office cleaning, washroom and pantry care, housekeeping staff on deployment and pest control. Clinics and food outlets benefit from regular pest control and deep cleaning, and commercial complexes can contract common-area housekeeping for lobbies, staircases and basements. Manpower with managed payroll, PF and ESIC is available for businesses that prefer not to employ support staff directly.",
       "Being so close means site assessments can be arranged easily and our managers can visit sites regularly. After a free assessment we send a proposal and SLA, deploy screened, trained and uniformed staff, and appoint a supervisor where the scope needs one. Daily checklists, audits and monthly reviews keep the service on track, and you have a single contact at the head office.",
     ],
     included: [
@@ -149,7 +141,7 @@ export const areaPageContent: Record<string, PageContent> = {
       "Common-area housekeeping for commercial complexes and their basements",
       "Housekeeping and pantry staff supplied on monthly deployment",
       "Pest control and deep cleaning for clinics and food outlets",
-      "Routine electrical and plumbing repairs for offices and shops",
+      "Washroom and pantry care for offices and shops",
       "Manpower with payroll, PF and ESIC filings managed by ECFS",
     ],
     faqs: [
@@ -175,7 +167,7 @@ export const areaPageContent: Record<string, PageContent> = {
     heading: "Industrial housekeeping and workforce for Sanand’s manufacturing units",
     overview: [
       "Sanand, on the western side of Ahmedabad district, has a large GIDC industrial estate with manufacturing plants, ancillary units and warehouses. These sites have production floors, machine areas, stores, loading bays, canteens and administrative blocks, and the cleaning and support work needs to fit around shifts, safety rules and production schedules.",
-      "For Sanand units we provide industrial deep cleaning, machine-area and shop-floor housekeeping, mechanized cleaning for large floor areas, canteen and washroom care, and pest control for stores and food areas. We also supply trained housekeeping and support workforce with payroll, PF and ESIC managed by ECFS, which helps plants keep staffing compliant without adding to their own HR workload. Electrical and plumbing maintenance and gardening for plant perimeters can be included under the same contract.",
+      "For Sanand units we provide industrial deep cleaning, machine-area and shop-floor housekeeping, mechanized cleaning for large floor areas, canteen and washroom care, and pest control for stores and food areas. We also supply trained housekeeping and support workforce with payroll, PF and ESIC managed by ECFS, which helps plants keep staffing compliant without adding to their own HR workload. Gardening for plant perimeters can also be included under the same contract.",
       "Sanand sites are coordinated from our Ahmedabad head office. A free site assessment helps us understand your layout, shift pattern and safety requirements before we propose a scope and SLA. Staff are screened, background-checked and trained, then deployed in uniform with a site supervisor who follows daily checklists. Quality audits and monthly reviews give your plant management a clear record of the work completed.",
     ],
     included: [
@@ -206,16 +198,16 @@ export const areaPageContent: Record<string, PageContent> = {
     ],
   },
   "facility-management-vadodara": {
-    heading: "Planned cleaning and maintenance for Vadodara’s commercial and industrial sites",
+    heading: "Planned cleaning and staffing for Vadodara’s commercial and industrial sites",
     overview: [
       "Vadodara combines a well-established industrial base with a growing number of commercial offices, retail spaces, hospitals and educational institutions. Facility managers in the city often look after very different premises at once, from plant buildings and warehouses to corporate offices and customer-facing outlets, and they need one partner who can handle both kinds of work to a consistent standard.",
-      "ECFS provides scheduled housekeeping and mechanized cleaning, industrial deep cleaning for plant areas, electrical, plumbing and HVAC maintenance, pest control, and trained manpower with managed payroll, PF and ESIC. Commercial premises can add pantry support and floor polishing, while industrial sites can include machine-area housekeeping and post-construction cleaning after expansions or shutdowns. Every service is scoped to your premises rather than taken from a fixed package.",
-      "Vadodara sites are coordinated from our Ahmedabad head office. We start with a free site assessment, prepare a custom proposal and SLA, and deploy screened, uniformed staff with a site supervisor. Daily checklists, periodic quality audits and monthly reviews keep the work visible to your team. Contracted clients also have 24/7 on-call support for urgent maintenance issues.",
+      "ECFS provides scheduled housekeeping and mechanized cleaning, industrial deep cleaning for plant areas, pest control, and trained manpower with managed payroll, PF and ESIC. Commercial premises can add pantry support and floor polishing, while industrial sites can include machine-area housekeeping and post-construction cleaning after expansions or shutdowns. Every service is scoped to your premises rather than taken from a fixed package.",
+      "Vadodara sites are coordinated from our Ahmedabad head office. We start with a free site assessment, prepare a custom proposal and SLA, and deploy screened, uniformed staff with a site supervisor. Daily checklists, periodic quality audits and monthly reviews keep the work visible to your team. Contracted clients also have 24/7 on-call support for urgent service issues.",
     ],
     included: [
       "Scheduled housekeeping for offices, outlets and institutional buildings",
       "Industrial deep cleaning and machine-area housekeeping for plants",
-      "Electrical, plumbing and HVAC maintenance under an agreed SLA",
+      "Pantry support and floor polishing for commercial premises",
       "Trained manpower with payroll, PF and ESIC managed for you",
       "Post-construction cleaning after expansions, refits or shutdowns",
       "Pest control for factories, offices, kitchens and warehouses",
@@ -231,7 +223,7 @@ export const areaPageContent: Record<string, PageContent> = {
       ],
       [
         "Can one contract cover both our factory and office in Vadodara?",
-        "Yes, we can bring soft services, hard services and manpower for several premises under one contract. You get one point of contact, consistent service standards and monthly reporting, with each site’s scope and SLA set out separately in the proposal.",
+        "Yes, we can bring soft services and manpower for several premises under one contract. You get one point of contact, consistent service standards and monthly reporting, with each site’s scope and SLA set out separately in the proposal.",
       ],
       [
         "How is facility management priced in Vadodara?",
@@ -243,7 +235,7 @@ export const areaPageContent: Record<string, PageContent> = {
     heading: "Clean, presentable premises for Surat’s offices and trading spaces",
     overview: [
       "Surat is widely known for its textile and diamond trades, and the city has a large number of trading offices, commercial complexes, showrooms and retail spaces. Many of these premises receive buyers and visitors throughout the day, so reception areas, display counters, washrooms and corridors need to stay clean and orderly from opening to closing.",
-      "For Surat clients we provide daily office and showroom cleaning, periodic deep cleaning, floor and marble polishing, glass and frontage cleaning, and pest control. Commercial complexes can contract common-area housekeeping for lobbies, lifts and staircases, and offices can add pantry and front-office support staff. Electrical and plumbing maintenance is available where a single contract for upkeep is more convenient than calling separate vendors.",
+      "For Surat clients we provide daily office and showroom cleaning, periodic deep cleaning, floor and marble polishing, glass and frontage cleaning, and pest control. Commercial complexes can contract common-area housekeeping for lobbies, lifts and staircases, and offices can add pantry and front-office support staff. All of this can sit under a single contract, which is more convenient than calling separate vendors.",
       "Surat sites are coordinated from our Ahmedabad head office. After a free site assessment we prepare a proposal and SLA that sets out frequencies and timings, including cleaning before opening or after closing where needed. Screened, trained and uniformed staff are deployed with supervision, and daily checklists, quality audits and monthly reviews keep the service consistent. If a service issue is reported within 24 hours, we re-service the area at no extra charge.",
     ],
     included: [
@@ -276,15 +268,15 @@ export const areaPageContent: Record<string, PageContent> = {
   "facility-management-rajkot": {
     heading: "Mechanized cleaning and upkeep for Rajkot’s engineering and commercial units",
     overview: [
-      "Rajkot has a strong base of engineering and manufacturing units, alongside commercial offices, showrooms and institutions. Workshops and production units deal with oil, metal dust and heavy foot traffic on large floor areas, while offices and showrooms need regular, presentable cleaning. Many businesses here run both kinds of premises and want them maintained without managing several vendors.",
-      "Our approach in Rajkot relies on mechanized cleaning wherever the floor area justifies it on workshop and shop floors, combined with industrial deep cleaning at planned intervals. Commercial premises receive daily housekeeping, washroom care and floor polishing, and both types of site can include electrical and plumbing maintenance, pest control and trained manpower with payroll, PF and ESIC managed by ECFS.",
-      "Rajkot sites are coordinated from our Ahmedabad head office. A free site assessment lets us understand your floor types, shift timings and safety rules before we propose a scope and SLA. Screened and trained staff are deployed in uniform with a site supervisor, and daily checklists, quality audits and monthly reviews give you a clear picture of the work. Contracted clients have 24/7 on-call support for urgent maintenance.",
+      "Rajkot has a strong base of engineering and manufacturing units, alongside commercial offices, showrooms and institutions. Workshops and production units deal with oil, metal dust and heavy foot traffic on large floor areas, while offices and showrooms need regular, presentable cleaning. Many businesses here run both kinds of premises and want them looked after without managing several vendors.",
+      "Our approach in Rajkot relies on mechanized cleaning wherever the floor area justifies it on workshop and shop floors, combined with industrial deep cleaning at planned intervals. Commercial premises receive daily housekeeping, washroom care and floor polishing, and both types of site can include pest control and trained manpower with payroll, PF and ESIC managed by ECFS.",
+      "Rajkot sites are coordinated from our Ahmedabad head office. A free site assessment lets us understand your floor types, shift timings and safety rules before we propose a scope and SLA. Screened and trained staff are deployed in uniform with a site supervisor, and daily checklists, quality audits and monthly reviews give you a clear picture of the work. Contracted clients have 24/7 on-call support for urgent requests.",
     ],
     included: [
       "Mechanized scrubbing for workshop, shop-floor and warehouse areas",
       "Industrial deep cleaning at planned intervals for production units",
       "Daily housekeeping and washroom care for offices and showrooms",
-      "Electrical and plumbing maintenance for commercial and industrial buildings",
+      "Floor polishing for showrooms and commercial premises",
       "Trained manpower with payroll, PF and ESIC managed by ECFS",
       "Pest control for factories, stores, canteens and offices",
     ],
@@ -301,22 +293,18 @@ export const areaPageContent: Record<string, PageContent> = {
         "How quickly can you start facility services in Rajkot?",
         "The start date depends on your scope, shift pattern and the number of staff required. We confirm it after the free site assessment and proposal approval, with recruitment, training and deployment coordinated from our Ahmedabad head office.",
       ],
-      [
-        "Do you provide maintenance staff in Rajkot?",
-        "Yes, electrical and plumbing maintenance can be included in your facility contract, either as preventive checks or with deployed technical staff. Contracted clients also have 24/7 on-call support for urgent issues, managed through one point of contact.",
-      ],
     ],
   },
   "facility-management-bhubaneswar": {
     heading: "Facility services across Bhubaneswar, from our Odisha office",
     overview: [
-      "Bhubaneswar, Odisha’s capital, has a mix of government and institutional campuses, corporate and IT offices, hospitals, educational institutions, hotels and growing residential developments. Many of these sites run long hours and receive a steady flow of visitors, so housekeeping, maintenance and support staff need to be reliable from one shift to the next.",
-      "ECFS provides integrated facility management in Bhubaneswar, covering daily housekeeping, mechanized cleaning, electrical, plumbing and HVAC maintenance, pest control, gardening, and trained manpower with payroll, PF and ESIC managed for you. Offices can add pantry and front-office staff, institutions can arrange event housekeeping for functions, and residential projects can contract post-construction and common-area cleaning.",
+      "Bhubaneswar, Odisha’s capital, has a mix of government and institutional campuses, corporate and IT offices, hospitals, educational institutions, hotels and growing residential developments. Many of these sites run long hours and receive a steady flow of visitors, so housekeeping and support staff need to be reliable from one shift to the next.",
+      "ECFS provides integrated facility management in Bhubaneswar, covering daily housekeeping, mechanized cleaning, pest control, gardening, and trained manpower with payroll, PF and ESIC managed for you. Offices can add pantry and front-office staff, institutions can arrange event housekeeping for functions, and residential projects can contract post-construction and common-area cleaning.",
       "Work in Odisha is coordinated from our regional office at EB-396, Stage 2, Laxmi Sagar, Brit Colony, which keeps site assessments, staffing and supervision within the state. After a free assessment we prepare a proposal and SLA, deploy background-checked, uniformed staff with a site supervisor, and maintain daily checklists, quality audits and monthly reviews. Clients get one point of contact, and contracted clients have 24/7 on-call support for urgent issues.",
     ],
     included: [
       "Daily housekeeping for offices, institutions, hospitals and hotels",
-      "Electrical, plumbing and HVAC maintenance with agreed preventive schedules",
+      "Event housekeeping for functions at institutions and campuses",
       "Pantry, front-office and administrative support staff for offices",
       "Post-construction and common-area cleaning for residential projects",
       "Pest control and gardening for campuses and commercial premises",
@@ -344,14 +332,14 @@ export const areaPageContent: Record<string, PageContent> = {
   "facility-management-rajasthan": {
     heading: "One contract for facility sites spread across Rajasthan",
     overview: [
-      "Businesses in Rajasthan often operate from several cities at once, with offices, showrooms, warehouses, factories, hotels or institutions in different parts of the state. Managing separate cleaning and maintenance vendors at each location makes standards uneven and reporting difficult, so many organisations prefer a single partner who can apply the same scope, checklists and reporting across every site.",
-      "ECFS provides multi-site housekeeping, mechanized and deep cleaning, electrical, plumbing and HVAC maintenance, pest control and trained manpower with payroll, PF and ESIC managed by us. Each location receives a scope suited to its premises, whether that is daily office cleaning, warehouse and factory housekeeping, or upkeep of hospitality spaces, while service standards and reporting formats stay consistent. Dusty conditions in many parts of the state make regular glass, floor and solar panel cleaning worth including where relevant.",
+      "Businesses in Rajasthan often operate from several cities at once, with offices, showrooms, warehouses, factories, hotels or institutions in different parts of the state. Managing separate cleaning and staffing vendors at each location makes standards uneven and reporting difficult, so many organisations prefer a single partner who can apply the same scope, checklists and reporting across every site.",
+      "ECFS provides multi-site housekeeping, mechanized and deep cleaning, pest control and trained manpower with payroll, PF and ESIC managed by us. Each location receives a scope suited to its premises, whether that is daily office cleaning, warehouse and factory housekeeping, or upkeep of hospitality spaces, while service standards and reporting formats stay consistent. Dusty conditions in many parts of the state make regular glass, floor and solar panel cleaning worth including where relevant.",
       "Rajasthan sites are coordinated from our Ahmedabad head office. We assess each site, prepare one proposal with location-wise SLAs, and deploy screened, uniformed staff with supervision at every premises. Daily checklists, quality audits and monthly reviews are consolidated, so you see every location in one report and deal with one point of contact.",
     ],
     included: [
       "Multi-site housekeeping under one contract and one set of standards",
       "Location-wise SLAs with consolidated monthly reporting across sites",
-      "Electrical, plumbing and HVAC maintenance for offices, showrooms and plants",
+      "Mechanized and deep cleaning for offices, showrooms and plants",
       "Warehouse and factory housekeeping with trained, supervised staff",
       "Glass, floor and solar panel cleaning for dusty conditions",
       "Manpower with payroll, PF and ESIC managed by ECFS",
@@ -359,7 +347,7 @@ export const areaPageContent: Record<string, PageContent> = {
     faqs: [
       [
         "Do you provide facility management in Rajasthan?",
-        "Yes, we provide housekeeping, maintenance and manpower for sites across Rajasthan, coordinated from our head office in Ahmedabad. Trained staff and supervision are deployed to each premises, and all locations can be managed under one contract.",
+        "Yes, we provide housekeeping, cleaning and manpower for sites across Rajasthan, coordinated from our head office in Ahmedabad. Trained staff and supervision are deployed to each premises, and all locations can be managed under one contract.",
       ],
       [
         "Can you manage several of our sites in Rajasthan under one contract?",

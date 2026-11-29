@@ -13,22 +13,18 @@ export const directoryContent: Record<
   services: {
     heading: "How to choose the right mix of services",
     overview: [
-      "Most sites need a blend of three kinds of support. Soft services are the people-led tasks that keep a space clean, hygienic and presentable: daily housekeeping, mechanized and deep cleaning, pest control, gardening and pantry support. Hard services keep the building itself working, covering electrical, plumbing and HVAC upkeep. Manpower fills roles your own team would otherwise recruit and manage, from housekeeping staff to technical and front-office personnel, with PF and ESIC handled by ECFS.",
-      "You can contract any of these on their own or combine them under one agreement. A combined contract gives you one point of contact for the whole site, written SLAs for each service and a monthly report showing how every part of the programme is performing. Pricing can be set per square foot, per deployment or as a fixed monthly fee, depending on what suits your scope.",
+      "Most sites need a blend of two kinds of support. Soft services are the people-led tasks that keep a space clean, hygienic and presentable: daily housekeeping, mechanized and deep cleaning, pest control, gardening and pantry support. Manpower fills roles your own team would otherwise recruit and manage, from housekeeping staff to pantry and front-office personnel, with PF and ESIC handled by ECFS.",
+      "You can contract either of these on its own or combine them under one agreement. A combined contract gives you one point of contact for the whole site, written SLAs for each service and a monthly report showing how every part of the programme is performing. Pricing can be set per square foot, per deployment or as a fixed monthly fee, depending on what suits your scope.",
       "If you are unsure where to begin, start with a free site assessment. ECFS surveys your premises, discusses your priorities and sends a scoped proposal with staffing, schedules and an SLA, so you can decide what to include before anyone is deployed.",
     ],
     faqs: [
       [
         "Can I start with one facility service and add more later?",
-        "Yes, you can start with a single service and add others as your needs grow. Many sites begin with housekeeping or office cleaning and later bring in MEP maintenance, pest control or manpower. ECFS updates the scope and SLA when services are added, so everything stays under the same contract and point of contact.",
-      ],
-      [
-        "What is the difference between soft and hard facility services?",
-        "Soft services look after the people who use a building, while hard services look after the building itself. Cleaning, housekeeping, pest control, gardening and pantry support are soft services. Electrical, plumbing and HVAC maintenance are hard services. ECFS can deliver either type alone or both together under one SLA.",
+        "Yes, you can start with a single service and add others as your needs grow. Many sites begin with housekeeping or office cleaning and later bring in pest control, gardening or manpower. ECFS updates the scope and SLA when services are added, so everything stays under the same contract and point of contact.",
       ],
       [
         "What does facility manpower supply include?",
-        "Manpower supply means ECFS provides trained staff for roles at your site and manages their payroll and statutory compliance. Staff can include housekeeping, technical and front-office support personnel. Each person is screened, background-checked and trained before deployment, and ECFS handles PF and ESIC filings on their behalf.",
+        "Manpower supply means ECFS provides trained staff for roles at your site and manages their payroll and statutory compliance. Staff can include housekeeping, pantry and front-office support personnel. Each person is screened, background-checked and trained before deployment, and ECFS handles PF and ESIC filings on their behalf.",
       ],
       [
         "How are facility management services priced?",
@@ -40,7 +36,7 @@ export const directoryContent: Record<
     heading: "Service plans shaped around how your sector works",
     overview: [
       "Every sector puts different demands on a facility team. An office needs quiet cleaning around working hours and a well-run pantry, while a factory needs machine-area housekeeping and staff who understand shop-floor safety. Hospitals call for infection-aware cleaning and round-the-clock cover, schools and colleges need work planned around classes and events, and retail stores and malls need floors and restrooms kept ready for footfall throughout trading hours.",
-      "ECFS adapts three things for each site. Scope sets which soft services, hard services and manpower are included. Schedules decide when work happens, from early-morning shifts before a showroom opens to cleaning cycles planned around production or patient care. Staff briefing prepares the deployed team for the site’s own rules, whether that means controlled-environment procedures at a pharmaceutical unit or common-area etiquette in a residential society.",
+      "ECFS adapts three things for each site. Scope sets which soft services and manpower are included. Schedules decide when work happens, from early-morning shifts before a showroom opens to cleaning cycles planned around production or patient care. Staff briefing prepares the deployed team for the site’s own rules, whether that means controlled-environment procedures at a pharmaceutical unit or common-area etiquette in a residential society.",
       "Every plan begins with a free site assessment, and a site supervisor runs daily checklists once the team is deployed. Quality audits and monthly reviews keep the programme in line with the agreed SLA as your operations change.",
     ],
     faqs: [
@@ -58,7 +54,7 @@ export const directoryContent: Record<
       ],
       [
         "Does ECFS work with industries that aren’t listed?",
-        "ECFS may be able to support premises outside the listed sectors. The industries shown are the most common, but the same soft services, hard services and manpower can be scoped to other types of site. Share details of your premises and requirements, and ECFS will arrange a free site assessment to confirm what can be offered.",
+        "ECFS may be able to support premises outside the listed sectors. The industries shown are the most common, but the same soft services and manpower can be scoped to other types of site. Share details of your premises and requirements, and ECFS will arrange a free site assessment to confirm what can be offered.",
       ],
     ],
   },
@@ -93,14 +89,13 @@ export const directoryContent: Record<
 export const careersContent: PageContent = {
   heading: "Working at ECFS",
   overview: [
-    "ECFS has delivered facility management since 2018, and the work depends on the people who turn up at each site every day. We hire for housekeeping, mechanized cleaning, technical maintenance, pantry and front-office support, site supervision and operations roles, and each position plays a direct part in keeping a client’s premises clean, safe and running well.",
+    "ECFS has delivered facility management since 2018, and the work depends on the people who turn up at each site every day. We hire for housekeeping, mechanized cleaning, pantry and front-office support, site supervision and operations roles, and each position plays a direct part in keeping a client’s premises clean, safe and running well.",
     "Every new team member is screened and background-checked, then given structured training before deployment. You are placed with a uniform and the materials needed for the job, and work alongside a site supervisor who uses daily checklists and quality audits to keep standards consistent. ECFS is registered for PF and ESIC, so statutory contributions are managed for its workforce.",
     "Openings depend on the sites ECFS currently serves, so roles and locations change over time. To apply, email your CV to info@easycleanfacility.in with your preferred role and city, and the team will review it against current requirements.",
   ],
   included: [
     "Housekeeping staff for offices, factories, hospitals and societies",
     "Mechanized cleaning operators for large floors and deep cleaning",
-    "Technicians for electrical, plumbing and HVAC maintenance",
     "Pantry and front-office support staff",
     "Site supervisors who run daily checklists and audits",
     "Operations and coordination roles that support site teams",
@@ -124,3 +119,11 @@ export const careersContent: PageContent = {
     ],
   ],
 };
+
+/** Steps from application to first shift, as described in `careersContent`. */
+export const careerSteps = [
+  ["Send your CV", "Email your CV with your preferred role and city."],
+  ["Screening & verification", "Shortlisted candidates are screened and background-checked."],
+  ["Training before deployment", "Complete training on methods, safety and site standards."],
+  ["Deployment", "Join a site with a uniform, materials and a site supervisor."],
+] as const;

@@ -3,6 +3,7 @@ import {
   Sparkles,
   PanelsTopLeft,
   Zap,
+  HardHat,
   ShieldCheck,
   UsersRound,
   Factory,
@@ -25,15 +26,37 @@ export const company = {
   since: 2018,
   phone: "+91 77900 42133",
   tel: "+917790042133",
-  care: "079 4801 0848",
   email: "info@easycleanfacility.in",
   cin: "U74999OR2018PTC028771",
   gst: "24AAFCE0317G1Z7",
   coverage: { label: "PAN India", country: "India" },
-  hours: "Mon–Sat, 9:00 AM – 7:00 PM",
   head: "102, Dev Primi, Corporate Road, Prahladnagar, Ahmedabad, Gujarat 380051",
   regional: "EB-396, Stage 2, Laxmi Sagar, Brit Colony, Bhubaneswar, Odisha 751006",
+  /** Official social accounts, shown as icons in the footer. Add verified links only. */
+  socials: [
+    { label: "LinkedIn", url: "https://www.linkedin.com/company/easy-clean-facility/" },
+    { label: "Instagram", url: "https://www.instagram.com/ecfs_india_official/" },
+    { label: "Facebook", url: "https://www.facebook.com/easycleanfacility/" },
+  ],
+  /**
+   * Every verified official profile (social accounts plus listings such as the Google
+   * Business Profile). Published to search engines and AI tools as `sameAs` so they can
+   * tie the listings to this site.
+   */
+  get profiles(): string[] {
+    return [...this.socials.map((s) => s.url), "https://maps.google.com/?cid=3395533370727613864"];
+  },
 };
+/** Build year: identical on server and client, so it never causes a hydration mismatch. */
+export const siteYear = __BUILD_YEAR__;
+export const yearsOperating = siteYear - company.since;
+/** Mission, vision and values, shared by the About page and its summary lines. */
+export const companyProfile = {
+  mission:
+    "Deliver quality services and lasting value for our clients, communities and principals.",
+  vision: "Set the regional standard for integrated facility management.",
+  values: ["Service", "Quality", "Value"],
+} as const;
 export const managingDirector = {
   name: "Mr. Prafulla Behera",
   role: "Managing Director",
@@ -44,11 +67,41 @@ export const managingDirector = {
     "His approach emphasises long-term relationships built on consistent service quality and a commitment to client satisfaction.",
   ],
   pillars: [
-    ["8+ years", "Of service excellence"],
+    [`${yearsOperating}+ years`, "Of service excellence"],
     ["People-first", "Trained, disciplined teams"],
     ["Quality-focused", "Consistent standards"],
   ],
 } as const;
+/**
+ * Home page wording that isn't part of a list (hero, section headings). Editable in the
+ * admin panel (Page content → Home page); these values are the defaults.
+ */
+export const homeCopy = {
+  heroHeading: `Facility Management Services in ${company.coverage.country}`,
+  heroIntro: `Housekeeping, cleaning, pest control and trained manpower across ${company.coverage.country}, delivered by verified teams under one accountable contract. Based in Ahmedabad.`,
+  heroButton: "Get a free site assessment",
+  heroVideoButton: "Watch our work",
+  metaDescription: `Integrated facility management in ${company.coverage.country}: housekeeping, commercial cleaning, pest control and manpower from ECFS. Book a free site assessment.`,
+  logosLine: "Trusted by facility teams across offices, plants and hospitals",
+  servicesTitle: "Services for every part of your facility.",
+  servicesLead:
+    "From daily housekeeping to pest control and trained manpower, delivered by teams with a named supervisor.",
+  industriesTitle: "Built for the way your site runs.",
+  industriesLead:
+    "Offices, factories and hospitals each need different standards, schedules and skills. We plan for yours.",
+  whyTitle: "One partner. Clear accountability.",
+  whyLead:
+    "Your premises, your hygiene standards and your staff compliance, managed as one operation with a single point of contact.",
+  videosTitle: "See our teams at work.",
+  videosLead: "Real routines, real equipment. Tap any clip to watch it full screen.",
+  processTitle: "From assessment to audit, in five steps.",
+  trackRecordTitle: "Registered, compliant and accountable.",
+  trackRecordLead:
+    "The facts behind our service: how long we have operated, what we cover and the registrations you can check before you sign.",
+  testimonialsTitle: "What our clients say.",
+  testimonialsNote:
+    "Five-star reviews from our Google Business Profile, lightly edited for spelling and grammar.",
+};
 export const guaranteeHours = 24;
 export const guarantee = `Report a service issue within ${guaranteeHours} hours and we’ll re-service the area at no extra charge.`;
 export const services = [
@@ -58,7 +111,7 @@ export const services = [
     short: "Facility Management",
     icon: Layers3,
     category: "Integrated services",
-    text: "One partner for soft and hard services: one contact, one invoice, defined SLAs and monthly reporting.",
+    text: "One partner for cleaning, support services and manpower: one contact, one invoice, defined SLAs and monthly reporting.",
   },
   {
     slug: "housekeeping-services",
@@ -77,14 +130,6 @@ export const services = [
     text: "Daily or periodic cleaning for offices, IT parks and showrooms, priced per sq ft or per deployment.",
   },
   {
-    slug: "mep-maintenance",
-    name: "Electro-Mechanical & MEP Maintenance",
-    short: "MEP Maintenance",
-    icon: Zap,
-    category: "Hard services",
-    text: "Electrical, plumbing and HVAC upkeep. 24/7 response for contract clients.",
-  },
-  {
     slug: "pest-control",
     name: "Integrated Pest Control",
     short: "Pest Control",
@@ -98,7 +143,15 @@ export const services = [
     short: "Manpower & Payroll",
     icon: UsersRound,
     category: "Workforce solutions",
-    text: "Trained housekeeping, technical and support staff with managed payroll, PF and ESIC filings.",
+    text: "Trained housekeeping and support staff with managed payroll, PF and ESIC filings.",
+  },
+  {
+    slug: "labour-contractor-services",
+    name: "Labour Contractor Services",
+    short: "Labour Contracting",
+    icon: HardHat,
+    category: "Workforce solutions",
+    text: "Semi-skilled and unskilled contract labour for factories, warehouses and sites, with wages, PF, ESIC and compliance handled by ECFS.",
   },
 ];
 export const secondary = [
@@ -128,7 +181,7 @@ export const industries = [
     slug: "facility-management-for-offices",
     name: "Corporate & IT/ITES",
     icon: Building2,
-    text: "Daily housekeeping, pantry, front-office support and MEP upkeep for offices and tech parks.",
+    text: "Daily housekeeping, pantry, front-office support and pest control for offices and tech parks.",
   },
   {
     slug: "facility-management-for-factories",
@@ -158,7 +211,7 @@ export const industries = [
     slug: "facility-management-for-societies",
     name: "Residential Societies",
     icon: House,
-    text: "Common-area housekeeping, gardening, security support and maintenance.",
+    text: "Common-area housekeeping, gardening, security support and pest control.",
   },
   {
     slug: "facility-management-for-pharma",
@@ -183,17 +236,17 @@ export const areas = (
     [
       "gandhinagar",
       "Gandhinagar",
-      "Housekeeping, office support and maintenance for institutions and commercial premises.",
+      "Housekeeping, office support and pest control for institutions and commercial premises.",
     ],
     [
       "gift-city",
       "GIFT City",
-      "Daily housekeeping, pantry support, MEP maintenance and pest control for corporate offices and financial institutions in GIFT City, Gandhinagar.",
+      "Daily housekeeping, pantry support, front-office staff and pest control for corporate offices and financial institutions in GIFT City, Gandhinagar.",
     ],
     [
       "sg-highway",
       "SG Highway",
-      "Office cleaning, floor care and preventive maintenance for workplaces and showrooms along the SG Highway corridor.",
+      "Office cleaning, floor care and glass cleaning for workplaces and showrooms along the SG Highway corridor.",
     ],
     [
       "prahladnagar",
@@ -208,7 +261,7 @@ export const areas = (
     [
       "vadodara",
       "Vadodara",
-      "Scheduled cleaning, maintenance and staffing scoped to commercial and industrial premises.",
+      "Scheduled cleaning, pest control and staffing scoped to commercial and industrial premises.",
     ],
     [
       "surat",
@@ -218,7 +271,7 @@ export const areas = (
     [
       "rajkot",
       "Rajkot",
-      "Mechanized cleaning and maintenance support for commercial and industrial facilities.",
+      "Mechanized cleaning and housekeeping support for commercial and industrial facilities.",
     ],
     [
       "bhubaneswar",
@@ -228,7 +281,7 @@ export const areas = (
     [
       "rajasthan",
       "Rajasthan",
-      "Multi-site housekeeping and facility maintenance under one contract and consistent service standards.",
+      "Multi-site housekeeping and facility support under one contract and consistent service standards.",
     ],
   ] as const
 ).map(([key, name, text]) => ({ slug: `facility-management-${key}`, name, text }));
@@ -243,7 +296,7 @@ export const differentiators = [
   [
     Layers3,
     "One accountable partner",
-    "Soft services, hard services and manpower under one contract.",
+    "Cleaning, support services and manpower under one contract.",
   ],
   [
     UsersRound,
@@ -275,11 +328,11 @@ export const process = [
 export const faqs = [
   [
     "What is integrated facility management?",
-    `Integrated facility management (IFM) brings housekeeping, cleaning, maintenance, pest control and manpower together through one provider and one point of contact. ECFS provides IFM across ${company.coverage.country}.`,
+    `Integrated facility management (IFM) brings housekeeping, cleaning, pest control, support services and manpower together through one provider and one point of contact. ECFS provides IFM across ${company.coverage.country}.`,
   ],
   [
     "What services does ECFS provide?",
-    "ECFS provides integrated facility management, housekeeping, commercial and deep cleaning, MEP maintenance, pest control, pantry and office support, gardening, event housekeeping, staffing and PF/ESIC-compliant payroll outsourcing.",
+    "ECFS provides integrated facility management, housekeeping, commercial and deep cleaning, pest control, pantry and office support, gardening, event housekeeping, staffing, labour contracting and PF/ESIC-compliant payroll outsourcing.",
   ],
   [
     "Which cities and states does ECFS serve?",
@@ -294,8 +347,8 @@ export const faqs = [
     "Yes. ECFS is registered for Provident Fund (PF) and ESIC and manages the statutory deductions and filings for its workforce.",
   ],
   [
-    "What is the difference between soft services and hard services?",
-    "Soft services cover people-led tasks such as housekeeping, pest control and gardening. Hard services cover technical maintenance such as electrical, plumbing and HVAC. ECFS provides both under one contract.",
+    "Can I start with one service and add more later?",
+    "Yes. Many sites start with housekeeping or office cleaning and later add pest control, gardening, pantry support or manpower. ECFS updates the scope and SLA as services are added, so everything stays under one contract and one point of contact.",
   ],
   ["Does ECFS offer a satisfaction guarantee?", `Yes. ${guarantee}`],
   [
@@ -304,7 +357,7 @@ export const faqs = [
   ],
   [
     "Why choose ECFS over other facility management companies in Gujarat?",
-    "ECFS combines trained and verified staff, statutory compliance, 24/7 response for contracted clients, eco-friendly methods and one accountable contract for soft and hard services.",
+    "ECFS combines trained and verified staff, statutory compliance, 24/7 response for contracted clients, eco-friendly methods and one accountable contract for cleaning, support services and manpower.",
   ],
 ];
 export const navigation = [

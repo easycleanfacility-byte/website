@@ -3,7 +3,6 @@ import { photos, type FacilityImage } from "./imagery";
 export const blogTopics = {
   "commercial-cleaning": "Commercial cleaning",
   "facility-management": "Facility management",
-  maintenance: "Maintenance",
 } as const;
 
 export type BlogTopic = keyof typeof blogTopics;
@@ -28,7 +27,14 @@ export type BlogPost = {
   sections: { title: string; text?: string; checklist?: string[] }[];
 };
 
-export const maintenanceChecklistSlug = "preventive-facility-maintenance-checklist";
+/**
+ * Articles that have been taken down. Their old addresses permanently redirect to the
+ * blog so existing links and bookmarks don't end on a 404.
+ */
+export const retiredBlogSlugs: ReadonlySet<string> = new Set([
+  // ECFS stopped offering technical (MEP) maintenance.
+  "preventive-facility-maintenance-checklist",
+]);
 
 export const blogPosts: BlogPost[] = [
   {
@@ -36,7 +42,7 @@ export const blogPosts: BlogPost[] = [
     legacyUrl: true,
     title: "What drives commercial cleaning costs in Ahmedabad?",
     description:
-      "Compare commercial cleaning quotes by scope, staffing, schedule and equipment, not just the headline price.",
+      "Compare commercial cleaning quotes in Ahmedabad by scope, staffing, schedule and equipment, not just the headline price, and see what usually costs extra.",
     topics: ["commercial-cleaning"],
     image: photos.cleaning,
     sections: [
@@ -59,8 +65,8 @@ export const blogPosts: BlogPost[] = [
     legacyUrl: true,
     title: "How to choose a facility management company",
     description:
-      "Know what to ask about staffing, statutory compliance and service standards before you sign a contract.",
-    topics: ["facility-management", "commercial-cleaning", "maintenance"],
+      "Know what to ask a facility management company about scope, staffing, statutory compliance and service standards before you sign a contract.",
+    topics: ["facility-management", "commercial-cleaning"],
     image: photos.supervision,
     sections: [
       {
@@ -78,42 +84,10 @@ export const blogPosts: BlogPost[] = [
     ],
   },
   {
-    slug: maintenanceChecklistSlug,
-    title: "Facility Maintenance Checklist: Preventive Tasks",
-    description:
-      "A preventive maintenance checklist to track HVAC, plumbing and electrical equipment and follow up faults.",
-    topics: ["maintenance"],
-    image: photos.maintenance,
-    sections: [
-      {
-        title: "Make an asset register",
-        text: "List critical equipment such as air-conditioning units, pumps and electrical panels. Record the asset location, model, condition, service history and responsible technician. Keep manuals and warranty information with the record.",
-      },
-      {
-        title: "Schedule checks by risk and usage",
-        text: "Use manufacturer guidance and applicable inspection requirements to set intervals. Ask site staff to report visible leaks, unusual noise or recurring faults. Leave electrical work and internal equipment inspections to qualified personnel.",
-      },
-      {
-        title: "Preventive maintenance checklist by system",
-        text: "Record the asset, date, observation and next action for each check. Set the frequency with your maintenance team; one schedule won’t suit every building.",
-        checklist: [
-          "HVAC: Record comfort complaints, unusual noise and visible leaks. Assign filter and equipment servicing to a qualified technician according to the manufacturer’s schedule.",
-          "Plumbing and pumps: Note visible leaks, slow drains and unusual pump noise. Assign recurring faults to your maintenance team.",
-          "Electrical: Log repeated trips, flickering lights or visible damage without opening panels. Refer inspection and repair to a qualified electrician.",
-          "Maintenance records: Give every issue an owner and a due date. Confirm the work is complete and flag repeat faults for review.",
-        ],
-      },
-      {
-        title: "Review faults and close the loop",
-        text: "Log each issue with its date, location and owner. Record the corrective work and confirm it is complete. Review repeat faults with your maintenance team to decide whether the schedule, operating conditions or equipment needs attention.",
-      },
-    ],
-  },
-  {
     slug: "housekeeping-contract-checklist",
-    title: "Housekeeping contract checklist: what to agree before you sign",
+    title: "Housekeeping contract checklist: what to agree first",
     description:
-      "Agree scope, staffing, materials, compliance and service levels before you sign a housekeeping contract.",
+      "Agree scope, staffing, supervision, materials, statutory compliance and service levels before you sign a housekeeping contract. A practical checklist.",
     topics: ["facility-management", "commercial-cleaning"],
     image: photos.supervision,
     sections: [
@@ -159,7 +133,7 @@ export const blogPosts: BlogPost[] = [
     slug: "pf-esic-compliance-outsourced-staff",
     title: "PF and ESIC compliance when you outsource facility staff",
     description:
-      "What contractors must do for PF and ESIC, and the proof to ask for when you outsource facility staff.",
+      "What contractors must do for PF and ESIC, and the proof to ask for when you outsource facility staff, so your business is not exposed to unpaid dues.",
     topics: ["facility-management"],
     image: photos.office,
     sections: [
@@ -200,8 +174,8 @@ export const blogPosts: BlogPost[] = [
     slug: "how-often-deep-clean-office",
     title: "How often should an office be deep cleaned?",
     description:
-      "Deep cleaning frequency depends on footfall, use and layout. Plan an office schedule that fits your site.",
-    topics: ["commercial-cleaning", "maintenance"],
+      "Deep cleaning frequency depends on footfall, use, floor finishes and layout. Plan an office deep cleaning schedule that fits how your site is used.",
+    topics: ["commercial-cleaning"],
     image: photos.atrium,
     sections: [
       {

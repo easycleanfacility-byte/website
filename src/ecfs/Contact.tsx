@@ -1,12 +1,18 @@
 import { useState, type FormEvent } from "react";
 import { ArrowUpRight, Clock3, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { company, secondary, services } from "./content";
-import { enquiryUrl } from "./enquiry";
+import { enquiryInput, enquiryUrl } from "./enquiry";
+import { submitEnquiry } from "./enquiry.functions";
 const mapQuery = encodeURIComponent(company.head);
 const whatsapp = `https://wa.me/${company.tel.slice(1)}`;
 
 const channels = [
-  { icon: Phone, label: "Call us", value: company.phone, href: `tel:${company.tel}` },
+  {
+    icon: Phone,
+    label: "Call us · Customer care",
+    value: company.phone,
+    href: `tel:${company.tel}`,
+  },
   {
     icon: MessageCircle,
     label: "WhatsApp",
@@ -15,13 +21,15 @@ const channels = [
     external: true,
   },
   { icon: Mail, label: "Email", value: company.email, href: `mailto:${company.email}` },
-  { icon: Phone, label: "Customer care", value: company.care, href: "tel:+917948010848" },
 ];
 
+type SendState =
+  { status: "idle" } | { status: "sending" } | { status: "sent" | "unsaved"; whatsapp: string };
+
 export function Contact() {
-  const [next, setNext] = useState("");
+  const [send, setSend] = useState<SendState>({ status: "idle" });
   const [map, setMap] = useState(false);
-  function prepare(e: FormEvent<HTMLFormElement>) {
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     // `required` treats spaces as a value; clear whitespace-only fields so the browser flags them.
@@ -31,11 +39,32 @@ export function Contact() {
       field.value = "";
       blank = true;
     }
-    if (blank) {
+    if (blank || !form.checkValidity()) {
       form.reportValidity();
       return;
     }
-    setNext(enquiryUrl(new FormData(form)));
+    const fields = new FormData(form);
+    const whatsapp = enquiryUrl(fields);
+    const parsed = enquiryInput.safeParse(
+      Object.fromEntries(
+        ["name", "phone", "email", "service", "city", "message", "website"].map((key) => [
+          key,
+          String(fields.get(key) ?? ""),
+        ]),
+      ),
+    );
+    if (!parsed.success) {
+      setSend({ status: "unsaved", whatsapp });
+      return;
+    }
+    setSend({ status: "sending" });
+    try {
+      const result = await submitEnquiry({ data: parsed.data });
+      setSend({ status: result.saved ? "sent" : "unsaved", whatsapp });
+      if (result.saved) form.reset();
+    } catch {
+      setSend({ status: "unsaved", whatsapp });
+    }
   }
   return (
     <section id="contact" className="py-14 md:py-20">
@@ -47,7 +76,7 @@ export function Contact() {
             </p>
             <h2 className="section-title">Speak with ECFS.</h2>
             <p className="section-lead mt-4 max-w-md">
-              Our team can help you scope housekeeping, maintenance or staffing for your site.
+              Our team can help you scope housekeeping, cleaning or staffing for your site.
             </p>
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
               {channels.map(({ icon: Icon, label, value, href, external }) => (
@@ -74,21 +103,23 @@ export function Contact() {
                 <Clock3 size={19} aria-hidden="true" />
               </span>
               <p className="text-sm">
-                <span className="block font-bold">{company.hours}</span>
-                <span className="text-muted-foreground">24/7 response for contracted clients</span>
+                <span className="block font-bold">24/7 response</span>
+                <span className="text-muted-foreground">For contracted clients</span>
               </p>
             </div>
           </div>
           <form
-            onSubmit={prepare}
-            onChange={() => setNext("")}
+            onSubmit={submit}
+            onChange={() => {
+              if (send.status === "unsaved") setSend({ status: "idle" });
+            }}
             data-reveal="right"
-            className="reveal grid gap-5 rounded-[1.75rem] border bg-card p-6 shadow-lift sm:p-9"
+            className="reveal relative grid gap-5 rounded-[1.75rem] border bg-card p-6 shadow-lift sm:p-9"
           >
             <div>
               <h2 className="text-2xl font-extrabold md:text-3xl">Request a callback</h2>
               <p className="mt-1.5 text-sm text-muted-foreground">
-                Takes under a minute. We’ll reply on WhatsApp.
+                Takes under a minute. Our team will call you back.
               </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -116,7 +147,29 @@ export function Contact() {
                   className="form-field"
                 />
               </label>
-              <label className="grid min-w-0 gap-2 text-sm font-semibold">
+              <label className="grid gap-2 text-sm font-semibold">
+                Email <span className="font-normal text-muted-foreground">(optional)</span>
+                <input
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  maxLength={254}
+                  placeholder="you@company.com"
+                  className="form-field"
+                />
+              </label>
+              <label className="grid gap-2 text-sm font-semibold">
+                City
+                <input
+                  name="city"
+                  autoComplete="address-level2"
+                  required
+                  maxLength={80}
+                  placeholder="e.g. Ahmedabad"
+                  className="form-field"
+                />
+              </label>
+              <label className="grid min-w-0 gap-2 text-sm font-semibold sm:col-span-2">
                 Service
                 <select
                   aria-label="Service"
@@ -133,17 +186,6 @@ export function Contact() {
                   ))}
                 </select>
               </label>
-              <label className="grid gap-2 text-sm font-semibold">
-                City
-                <input
-                  name="city"
-                  autoComplete="address-level2"
-                  required
-                  maxLength={80}
-                  placeholder="e.g. Ahmedabad"
-                  className="form-field"
-                />
-              </label>
             </div>
             <label className="grid gap-2 text-sm font-semibold">
               Message
@@ -154,15 +196,36 @@ export function Contact() {
                 placeholder="Tell us what your site needs"
               />
             </label>
-            <button className="btn-pill btn-primary w-full sm:w-fit" type="submit">
-              Prepare enquiry <ArrowUpRight size={16} aria-hidden="true" />
+            {/* Honeypot for spam bots: hidden from people and screen readers. */}
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="absolute -left-[9999px] h-px w-px opacity-0"
+            />
+            <button
+              className="btn-pill btn-primary w-full sm:w-fit"
+              type="submit"
+              disabled={send.status === "sending"}
+            >
+              {send.status === "sending" ? "Sending…" : "Send enquiry"}{" "}
+              <ArrowUpRight size={16} aria-hidden="true" />
             </button>
-            {next && (
+            {(send.status === "sent" || send.status === "unsaved") && (
               <div role="status" className="rounded-2xl bg-secondary p-4">
                 <p className="mb-3 text-sm text-muted-foreground">
-                  Your message is ready. Open WhatsApp to send it to ECFS.
+                  {send.status === "sent"
+                    ? "Thank you, we’ve received your enquiry and will call you back soon. For a faster reply, you can also send it on WhatsApp."
+                    : "We couldn’t send your enquiry just now. Please send it on WhatsApp instead, or call us."}
                 </p>
-                <a href={next} target="_blank" rel="noreferrer" className="btn-pill btn-primary">
+                <a
+                  href={send.whatsapp}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-pill btn-primary"
+                >
                   <MessageCircle size={16} aria-hidden="true" /> Send in WhatsApp
                 </a>
               </div>

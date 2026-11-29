@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { blogPosts } from "@/ecfs/blog";
 import { pageContentFor } from "@/ecfs/page-content";
@@ -13,6 +13,11 @@ import { managingDirector } from "@/ecfs/content";
 import { details } from "@/ecfs/pages";
 import { ManagingDirector } from "@/ecfs/Sections";
 import { headMeta, siteOrigin } from "@/ecfs/seo";
+import { robotsText } from "@/routes/robots[.]txt";
+
+// The contact form saves enquiries through a server function; stub it in the browser tests.
+const submitEnquiry = vi.hoisted(() => vi.fn(async (_: unknown) => ({ saved: true })));
+vi.mock("@/ecfs/enquiry.functions", () => ({ submitEnquiry }));
 
 describe("Managing Director profile", () => {
   it("shows the MD's name, role, write-up and portrait", () => {
@@ -49,15 +54,29 @@ describe("Callback form", () => {
     expect((form.elements.namedItem("city") as HTMLInputElement).value).toBe("");
   });
 
-  it("prepares a WhatsApp message with the entered details", () => {
+  it("saves the enquiry, then offers a WhatsApp message with the entered details", async () => {
+    submitEnquiry.mockClear();
     const { container } = render(<Contact />);
     const form = container.querySelector("form")!;
     fill(form, valid);
     fireEvent.submit(form);
-    const link = screen.getByRole("link", { name: /Send in WhatsApp/ });
+    const link = await screen.findByRole("link", { name: /Send in WhatsApp/ });
+    expect(submitEnquiry).toHaveBeenCalledWith({
+      data: expect.objectContaining({ name: "Test Person", city: "Ahmedabad", phone: valid.phone }),
+    });
+    expect(screen.getByText(/we’ve received your enquiry/)).toBeInTheDocument();
     const message = decodeURIComponent(link.getAttribute("href")!.split("text=")[1]!);
     expect(message).toContain("Name: Test Person");
     expect(message).toContain("City: Ahmedabad");
+  });
+
+  it("falls back to WhatsApp when the enquiry can't be saved", async () => {
+    submitEnquiry.mockRejectedValueOnce(new Error("offline"));
+    const { container } = render(<Contact />);
+    fill(container.querySelector("form")!, valid);
+    fireEvent.submit(container.querySelector("form")!);
+    expect(await screen.findByText(/couldn’t send your enquiry/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Send in WhatsApp/ })).toBeInTheDocument();
   });
 });
 
@@ -88,8 +107,9 @@ describe("Search and sharing metadata", () => {
   });
 
   it("points crawlers to the sitemap", () => {
-    const robots = readFileSync(path.resolve(__dirname, "../../public/robots.txt"), "utf8");
+    const robots = robotsText();
     expect(robots).toContain(`Sitemap: ${siteOrigin}/sitemap.xml`);
+    expect(robots).toContain("User-agent: *\nAllow: /");
   });
 });
 

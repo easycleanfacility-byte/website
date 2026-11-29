@@ -235,6 +235,12 @@
     scroll-behavior: smooth;
     scroll-padding-top: 5.5rem;
   }
+  html,
+  body {
+    /* Off-screen reveal start positions must never create sideways scrolling.
+       `clip` (not `hidden`) keeps the sticky header working. */
+    overflow-x: clip;
+  }
   body {
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -426,29 +432,6 @@
   line-height: 1.02;
   letter-spacing: -0.035em;
 }
-@utility glass-node {
-  min-height: 2.25rem;
-  display: flex;
-  align-items: center;
-  gap: 0.48rem;
-  border: 1px solid var(--border);
-  border-radius: 0.35rem;
-  background: color-mix(in oklab, var(--card) 92%, transparent);
-  color: var(--foreground);
-  padding: 0.35rem 0.55rem;
-  box-shadow: var(--shadow-glass);
-  font-size: 0.68rem;
-  font-weight: 800;
-  cursor: crosshair;
-  transition:
-    border-color 0.2s,
-    transform 0.2s;
-  &:hover,
-  &[aria-pressed="true"] {
-    border-color: var(--aqua);
-    transform: translateY(-3px);
-  }
-}
 @utility form-field {
   width: 100%;
   min-height: 3rem;
@@ -486,35 +469,7 @@
 .hero-grid-fade {
   mask-image: linear-gradient(to left, var(--ink), transparent 88%);
 }
-.facility-poster {
-  mix-blend-mode: multiply;
-  mask-image: linear-gradient(to bottom, transparent, var(--ink) 8%, var(--ink) 91%, transparent);
-}
-.facility-stage {
-  height: min(47vw, 640px);
-  min-height: 480px;
-}
-.facility-stage[data-scene-ready] .facility-poster {
-  opacity: 0;
-}
-.facility-stage:not([data-scene-ready]) canvas {
-  visibility: hidden;
-}
-.node-overlay {
-  pointer-events: none;
-}
-.node-overlay > * {
-  pointer-events: auto;
-}
 @media (max-width: 767px) {
-  .facility-stage {
-    height: auto;
-    min-height: 0;
-    aspect-ratio: 1.25;
-  }
-  .facility-poster {
-    object-fit: contain;
-  }
   .hero-grid-fade {
     mask-image: linear-gradient(to top, var(--ink), transparent);
   }
@@ -527,51 +482,6 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-/* The same renderer follows the desktop scroll story without mounting a second canvas. */
-@media (min-width: 1024px) {
-  .facility-stage[data-scene-docked] {
-    isolation: auto;
-  }
-  .facility-stage[data-scene-docked] .facility-canvas {
-    position: fixed;
-    inset: auto 1.15rem 1.15rem auto;
-    z-index: 40;
-    width: 15rem;
-    height: 10.5rem;
-    border: 1px solid var(--border);
-    border-radius: 0.5rem;
-    background: var(--hero);
-    box-shadow: var(--shadow-glass);
-    pointer-events: none;
-  }
-  .facility-stage[data-scene-docked] .facility-dock-close {
-    display: grid;
-    position: fixed;
-    z-index: 41;
-    right: 1.5rem;
-    bottom: 9.35rem;
-  }
-}
-@keyframes service-drift {
-  from {
-    translate: -3px -4px;
-  }
-  to {
-    translate: 4px 5px;
-  }
-}
-.glass-node {
-  animation: service-drift 3.5s ease-in-out infinite alternate;
-}
-.glass-node:nth-child(even) {
-  animation-direction: alternate-reverse;
-  animation-duration: 4.3s;
-}
-.glass-node:hover,
-.glass-node:focus-visible {
-  animation-play-state: paused;
 }
 
 /* Client logo marquee: seamless horizontal auto-scroll, paused on hover. */
@@ -674,16 +584,45 @@
   pointer-events: none;
 }
 /* Header tightens and lifts once the page scrolls. */
-.site-header > div {
+.site-header .utility-bar {
+  max-height: 2.5rem;
+  overflow: hidden;
+  transition: max-height 0.35s var(--ease-out-expo);
+}
+html[data-scrolled] .site-header .utility-bar {
+  max-height: 0;
+}
+.site-header .header-bar {
   transition:
-    height 0.4s var(--ease-out-expo),
     box-shadow 0.4s,
     background-color 0.4s;
 }
-html[data-scrolled] .site-header > div {
-  height: 3.5rem;
-  background-color: color-mix(in oklab, var(--card) 94%, transparent);
+.site-header .header-bar > .site-wrap {
+  transition: height 0.4s var(--ease-out-expo);
+}
+html[data-scrolled] .site-header .header-bar {
   box-shadow: var(--shadow-lift-v);
+}
+html[data-scrolled] .site-header .header-bar > .site-wrap {
+  height: 4rem;
+}
+/* Corporate-style underline for the current or open top-level menu item. */
+.nav-trigger::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.75rem;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-deep-aqua, currentColor);
+  transform: scaleX(0);
+  transition: transform 0.3s var(--ease-out-expo);
+}
+.nav-trigger:hover::after,
+.nav-trigger[aria-expanded="true"]::after,
+.nav-trigger[data-current]::after,
+.nav-trigger[aria-current="page"]::after {
+  transform: scaleX(1);
 }
 
 /* Scroll reveal: hidden only once JS is ready (content stays visible without JS). */
@@ -724,6 +663,22 @@ html[data-scrolled] .site-header > div {
 }
 .motion-ready .reveal:not(.is-visible) .reveal-img {
   transform: scale(1.22);
+}
+/* Printed pages show every section, whether or not it was scrolled into view. */
+@media print {
+  .reveal,
+  .reveal .reveal-img,
+  .draw-line {
+    opacity: 1 !important;
+    translate: none !important;
+    scale: none !important;
+    filter: none !important;
+    transform: none !important;
+  }
+  .site-header,
+  .utility-bar {
+    position: static !important;
+  }
 }
 /* Lines that draw themselves when their container enters view. */
 .draw-line {

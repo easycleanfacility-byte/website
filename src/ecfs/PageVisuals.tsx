@@ -1,5 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Check, ChevronRight, Phone, Plus } from "lucide-react";
+import {
+  ArrowUpRight,
+  Check,
+  ChevronRight,
+  MessageCircleQuestion,
+  Phone,
+  Plus,
+} from "lucide-react";
 import type { FacilityImage } from "./imagery";
 import type { detailDirectory } from "./pages";
 import { company } from "./content";
@@ -167,6 +174,25 @@ export function RelatedLinks({
         ))}
       </div>
     </nav>
+  );
+}
+
+/** Short, self-contained answer to the page's main question (for answer boxes and AI tools). */
+export function QuickAnswer({ question, answer }: { question: string; answer: string }) {
+  return (
+    <section className="site-wrap pt-12 md:pt-16" aria-labelledby="quick-answer">
+      <div className="reveal rounded-3xl border border-aqua/30 bg-secondary/60 p-6 md:p-8">
+        <p className="eyebrow mb-3 inline-flex items-center gap-2">
+          <MessageCircleQuestion size={16} aria-hidden="true" /> Quick answer
+        </p>
+        <h2 id="quick-answer" className="font-display text-xl font-bold md:text-2xl">
+          {question}
+        </h2>
+        <p className="mt-3 max-w-3xl text-base leading-relaxed text-foreground/85 md:text-[1.05rem]">
+          {answer}
+        </p>
+      </div>
+    </section>
   );
 }
 

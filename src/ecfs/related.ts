@@ -9,20 +9,18 @@ const servicesByIndustry: Record<string, readonly string[]> = {
   "facility-management-for-offices": [
     "commercial-cleaning",
     "pantry-office-support",
-    "mep-maintenance",
     "pest-control",
   ],
   "facility-management-for-factories": [
     "housekeeping-services",
     "manpower-payroll",
-    "mep-maintenance",
+    "labour-contractor-services",
     "pest-control",
   ],
   "facility-management-for-hospitals": [
     "housekeeping-services",
     "manpower-payroll",
     "pest-control",
-    "mep-maintenance",
   ],
   "facility-management-for-education": [
     "housekeeping-services",
@@ -30,29 +28,18 @@ const servicesByIndustry: Record<string, readonly string[]> = {
     "event-housekeeping",
     "pest-control",
   ],
-  "facility-management-for-retail": [
-    "commercial-cleaning",
-    "specialised-cleaning",
-    "pest-control",
-    "mep-maintenance",
-  ],
-  "facility-management-for-societies": [
-    "housekeeping-services",
-    "gardening",
-    "mep-maintenance",
-    "pest-control",
-  ],
+  "facility-management-for-retail": ["commercial-cleaning", "specialised-cleaning", "pest-control"],
+  "facility-management-for-societies": ["housekeeping-services", "gardening", "pest-control"],
   "facility-management-for-pharma": [
     "housekeeping-services",
     "manpower-payroll",
+    "labour-contractor-services",
     "pest-control",
-    "mep-maintenance",
   ],
   "facility-management-for-malls": [
     "housekeeping-services",
     "specialised-cleaning",
     "event-housekeeping",
-    "mep-maintenance",
   ],
 };
 
@@ -145,17 +132,14 @@ const guidesByPage: Record<string, readonly string[]> = {
   ],
   "housekeeping-services": ["housekeeping-contract-checklist", "how-often-deep-clean-office"],
   "commercial-cleaning": ["ahmedabad-cleaning-costs", "how-often-deep-clean-office"],
-  "mep-maintenance": ["preventive-facility-maintenance-checklist"],
   "manpower-payroll": [
     "pf-esic-compliance-outsourced-staff",
     "choosing-a-facility-management-company",
   ],
+  "labour-contractor-services": ["pf-esic-compliance-outsourced-staff"],
   "specialised-cleaning": ["how-often-deep-clean-office"],
   "facility-management-for-offices": ["how-often-deep-clean-office", "ahmedabad-cleaning-costs"],
-  "facility-management-for-factories": [
-    "pf-esic-compliance-outsourced-staff",
-    "preventive-facility-maintenance-checklist",
-  ],
+  "facility-management-for-factories": ["pf-esic-compliance-outsourced-staff"],
   "facility-management-for-hospitals": ["housekeeping-contract-checklist"],
   "facility-management-for-pharma": ["housekeeping-contract-checklist"],
   "facility-management-for-malls": [
@@ -163,7 +147,6 @@ const guidesByPage: Record<string, readonly string[]> = {
     "housekeeping-contract-checklist",
   ],
   "facility-management-for-retail": ["ahmedabad-cleaning-costs"],
-  "facility-management-for-societies": ["preventive-facility-maintenance-checklist"],
   "facility-management-ahmedabad": [
     "ahmedabad-cleaning-costs",
     "choosing-a-facility-management-company",

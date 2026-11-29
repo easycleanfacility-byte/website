@@ -8,15 +8,26 @@ import {
   DetailFaqs,
   DetailList,
   DetailOverview,
+  QuickAnswer,
   RelatedLinks,
   PhotoMasthead,
 } from "@/ecfs/PageVisuals";
 import { DirectoryCards } from "@/ecfs/Sections";
+import { CareersBody } from "@/ecfs/Careers";
 import { company } from "@/ecfs/content";
 import { relatedLinks, relatedServices } from "@/ecfs/related";
 import { pageContentFor, pageContentTitles } from "@/ecfs/page-content";
-import { detailDirectory, findDetail } from "@/ecfs/pages";
-import { breadcrumbs, coverageArea, faqPageSchema, headMeta, schemaScript } from "@/ecfs/seo";
+import { quickAnswers } from "@/ecfs/page-content/answers";
+import { detailDirectory, findDetail, retiredDetails } from "@/ecfs/pages";
+import { metaDescriptions } from "@/ecfs/meta-descriptions";
+import {
+  breadcrumbs,
+  coverageArea,
+  faqPageSchema,
+  headMeta,
+  organizationId,
+  schemaScript,
+} from "@/ecfs/seo";
 import { findBlogPost } from "@/ecfs/blog";
 
 export const Route = createFileRoute("/$page")({
@@ -24,6 +35,7 @@ export const Route = createFileRoute("/$page")({
     const article = findBlogPost(params.page);
     if (article?.legacyUrl)
       throw redirect({ to: "/blog/$slug", params: { slug: article.slug }, statusCode: 301 });
+    if (retiredDetails.has(params.page)) throw redirect({ to: "/services", statusCode: 301 });
     const page = findDetail(params.page);
     if (!page) throw notFound();
     return page;
@@ -35,12 +47,21 @@ export const Route = createFileRoute("/$page")({
       };
     const page = loaderData;
     const path = `/${page.slug}`;
-    const title = `${page.name} | ECFS`;
-    const description = page.text;
+    // Industry names alone ("Pharmaceuticals") don't say what the page offers in search results.
+    const title =
+      page.kind === "Industries"
+        ? `Facility Management for ${page.name} | ECFS`
+        : `${page.name} | ECFS`;
+    const description = metaDescriptions[page.slug] ?? page.text;
     const content = pageContentFor(page.slug);
+    const quick = quickAnswers[page.slug];
+    const faqs = [
+      ...(quick ? [[quick.question, quick.answer] as const] : []),
+      ...(content?.faqs ?? []),
+    ];
     const structured = [
       breadcrumbs(page.name, path, detailDirectory(page.kind)),
-      ...(content ? [faqPageSchema(content.faqs)] : []),
+      ...(faqs.length ? [faqPageSchema(faqs)] : []),
     ];
     return {
       ...headMeta(title, description, path),
@@ -53,7 +74,7 @@ export const Route = createFileRoute("/$page")({
                   "@type": "Service",
                   name: page.name,
                   description: page.text,
-                  provider: { "@id": "/#organization" },
+                  provider: { "@id": organizationId },
                   areaServed: coverageArea,
                 },
               ]
@@ -84,8 +105,8 @@ function DetailPage() {
         >
           {!isLegal &&
             (page.slug === "careers" ? (
-              <a href={`mailto:${company.email}`} className="btn-pill btn-light">
-                Email your CV <ArrowUpRight size={17} aria-hidden="true" />
+              <a href="#openings" className="btn-pill btn-light">
+                View open positions <ArrowUpRight size={17} aria-hidden="true" />
               </a>
             ) : (
               <AssessmentLink tone={hasPhoto ? "light" : "primary"} />
@@ -100,7 +121,14 @@ function DetailPage() {
             </a>
           )}
         </PhotoMasthead>
-        {content && (
+        {page.slug === "careers" && <CareersBody />}
+        {quickAnswers[page.slug] && (
+          <QuickAnswer
+            question={quickAnswers[page.slug]!.question}
+            answer={quickAnswers[page.slug]!.answer}
+          />
+        )}
+        {content && page.slug !== "careers" && (
           <>
             <DetailOverview heading={content.heading} paragraphs={content.overview} />
             <DetailList title={titles.included} lines={content.included} />
@@ -109,8 +137,10 @@ function DetailPage() {
         {page.lines && !content && (
           <DetailList title={isLegal ? "Details" : "What's included"} lines={page.lines} />
         )}
-        {content && <DetailFaqs title={titles.faqs} faqs={content.faqs} />}
-        {!isLegal && (
+        {content && page.slug !== "careers" && (
+          <DetailFaqs title={titles.faqs} faqs={content.faqs} />
+        )}
+        {!isLegal && page.slug !== "careers" && (
           <section className="site-wrap py-12 md:py-20">
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
               <h2 className="section-title">Related services</h2>
@@ -121,8 +151,8 @@ function DetailPage() {
             <DirectoryCards items={relatedServices(page.slug)} />
           </section>
         )}
-        {!isLegal && <RelatedLinks groups={relatedLinks(page.slug)} />}
-        {!isLegal && <AssessmentBand />}
+        {!isLegal && page.slug !== "careers" && <RelatedLinks groups={relatedLinks(page.slug)} />}
+        {!isLegal && page.slug !== "careers" && <AssessmentBand />}
       </main>
       <Footer />
     </>

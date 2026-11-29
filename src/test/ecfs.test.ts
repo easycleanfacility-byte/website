@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { company, faqs, guaranteeHours, process, services } from "@/ecfs/content";
 import { enquiryUrl } from "@/ecfs/enquiry";
-import { coverageArea, homeSchema } from "@/ecfs/seo";
+import { coverageArea, faqSchema, homeSchema } from "@/ecfs/seo";
 
 describe("ECFS brief", () => {
   it("uses 2018 as the operating start", () => expect(company.since).toBe(2018));
@@ -21,24 +21,18 @@ describe("ECFS brief", () => {
       "integrated-facility-management",
       "housekeeping-services",
       "commercial-cleaning",
-      "mep-maintenance",
       "pest-control",
       "manpower-payroll",
+      "labour-contractor-services",
     ]));
   it("starts the five-step process with a free site assessment", () => {
     expect(process).toHaveLength(5);
     expect(process[0]?.[0]).toBe("Free site assessment");
   });
   it("uses the same nine supplied FAQ answers in the structured data", () => {
-    const graph = JSON.parse(homeSchema.children)["@graph"];
-    const items = graph.find((node: { "@type": string }) => node["@type"] === "FAQPage").mainEntity;
+    const items = faqSchema.mainEntity;
     expect(items).toHaveLength(9);
-    expect(
-      items.map((v: { name: string; acceptedAnswer: { text: string } }) => [
-        v.name,
-        v.acceptedAnswer.text,
-      ]),
-    ).toEqual(faqs);
+    expect(items.map((v) => [v.name, v.acceptedAnswer.text])).toEqual(faqs);
   });
   it("prepares a callback for the supplied enquiries number without dropping the city or service", () => {
     const input = new FormData();

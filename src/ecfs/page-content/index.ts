@@ -1,6 +1,7 @@
 import { areaPageContent } from "./areas";
 import { careersContent } from "./directories";
 import { industryPageContent } from "./industries";
+import { privacyContent } from "./legal";
 import { servicePageContent } from "./services";
 import type { PageContent } from "./types";
 
@@ -11,6 +12,7 @@ const all: Record<string, PageContent> = {
   ...industryPageContent,
   ...areaPageContent,
   careers: careersContent,
+  "privacy-policy": privacyContent,
 };
 
 export const pageContentFor = (slug: string): PageContent | undefined => all[slug];
@@ -26,4 +28,6 @@ export const pageContentTitles = (kind: string, name: string) =>
       ? { included: "What we cover", faqs: "Sector questions" }
       : kind === "Company"
         ? { included: "Roles we hire for", faqs: "Careers questions" }
-        : { included: "What's included", faqs: "Common questions" };
+        : kind === "Legal"
+          ? { included: "What we collect and why", faqs: "Your choices" }
+          : { included: "What's included", faqs: "Common questions" };

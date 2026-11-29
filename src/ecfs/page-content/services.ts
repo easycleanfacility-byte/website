@@ -4,14 +4,14 @@ export const servicePageContent: Record<string, PageContent> = {
   "integrated-facility-management": {
     heading: "One contract for every service your building needs",
     overview: [
-      "Integrated facility management brings housekeeping, technical maintenance, pest control and manpower under a single agreement. Instead of coordinating separate vendors for cleaning, electrical upkeep and staffing, you work with one ECFS point of contact who is accountable for the whole site. Service levels are written into an SLA, and performance is reviewed with you every month against those agreed standards.",
+      "Integrated facility management brings housekeeping, pest control, gardening and manpower under a single agreement. Instead of coordinating separate vendors for cleaning, pest control and staffing, you work with one ECFS point of contact who is accountable for the whole site. Service levels are written into an SLA, and performance is reviewed with you every month against those agreed standards.",
       "IFM suits organisations that have outgrown a patchwork of contractors: corporate offices, factories, hospitals, educational campuses, retail premises and residential societies, whether on a single site or several across India. It is especially useful when your admin or facilities team spends more time chasing vendors than planning improvements.",
-      "Every engagement starts with a free site assessment. We map the soft and hard services you need, propose staffing and schedules, and agree an SLA before deployment. Screened, trained staff arrive in uniform with materials and a site supervisor, followed by daily checklists, quality audits and monthly reviews. Contracted clients also get 24/7 on-call support, and the programme is refined over time as your requirements change.",
+      "Every engagement starts with a free site assessment. We map the soft services and manpower you need, propose staffing and schedules, and agree an SLA before deployment. Screened, trained staff arrive in uniform with materials and a site supervisor, followed by daily checklists, quality audits and monthly reviews. Contracted clients also get 24/7 on-call support, and the programme is refined over time as your requirements change.",
     ],
     included: [
       "A single point of contact accountable for every service on site",
       "Housekeeping, pest control and gardening scheduled under one programme",
-      "Electrical, plumbing and HVAC upkeep with planned preventive maintenance",
+      "Site supervisors running daily checklists backed by quality audits",
       "Trained manpower with PF, ESIC and GST compliance managed by ECFS",
       "A written SLA with monthly performance reviews and reporting",
       "One consolidated invoice in place of multiple vendor bills",
@@ -19,7 +19,7 @@ export const servicePageContent: Record<string, PageContent> = {
     faqs: [
       [
         "What does integrated facility management include?",
-        "Integrated facility management includes soft services such as housekeeping, pest control and gardening, hard services such as electrical, plumbing and HVAC maintenance, and manpower supply, all delivered under one contract. With ECFS, the exact scope is set after a free site assessment, so the programme covers the services your premises actually need.",
+        "Integrated facility management includes soft services such as housekeeping, pest control and gardening, together with trained manpower supply, all delivered under one contract with one point of contact and one invoice. With ECFS, the exact scope is set after a free site assessment, so the programme covers the services your premises actually need.",
       ],
       [
         "Is integrated facility management cheaper than hiring separate vendors?",
@@ -27,7 +27,7 @@ export const servicePageContent: Record<string, PageContent> = {
       ],
       [
         "How is integrated facility management priced?",
-        "Integrated facility management is usually priced as a fixed monthly contract, though individual services can also be charged per square foot or per deployment. ECFS sets the price after a free site assessment covering floor area, staffing, service frequency and the mix of soft and hard services, and the proposal includes the SLA alongside the cost.",
+        "Integrated facility management is usually priced as a fixed monthly contract, though individual services can also be charged per square foot or per deployment. ECFS sets the price after a free site assessment covering floor area, staffing, service frequency and the mix of services and manpower, and the proposal includes the SLA alongside the cost.",
       ],
       [
         "Can ECFS manage facilities across multiple cities?",
@@ -78,7 +78,7 @@ export const servicePageContent: Record<string, PageContent> = {
     ],
     included: [
       "Workstation, desk and meeting-room cleaning without disturbing papers or equipment",
-      "Reception, lobby and lift-area upkeep to keep entrances presentable",
+      "Reception, lobby and lift-area cleaning to keep entrances presentable",
       "Pantry and breakout-area cleaning, including appliances and countertops",
       "Washroom hygiene with routine checks throughout business hours",
       "Carpet vacuuming and hard-floor care suited to each surface",
@@ -103,50 +103,16 @@ export const servicePageContent: Record<string, PageContent> = {
       ],
     ],
   },
-  "mep-maintenance": {
-    heading: "Keeping power, water and cooling running",
-    overview: [
-      "Electro-mechanical and MEP maintenance covers the mechanical, electrical and plumbing systems a building depends on: distribution boards, lighting, pumps, water lines, drainage and HVAC equipment. When these systems are looked after on a schedule, breakdowns become less frequent and easier to plan around.",
-      "This service suits offices, factories, hospitals, malls, institutions and residential complexes that do not have an in-house engineering team, or that want to supplement one. It works well alongside housekeeping under an integrated contract, so one point of contact handles both cleaning and technical issues.",
-      "ECFS begins with a free site assessment to understand your installed equipment and its condition. We then agree a planned preventive maintenance schedule and SLA, and assign trained, qualified technicians for routine checks and repairs. Work is recorded through checklists and summarised in monthly reports, so you can see what was inspected, what was fixed and what may need attention. Contracted clients get 24/7 on-call response for breakdowns and urgent faults. Where specialist work falls outside our scope, we flag it so it can be arranged in line with applicable regulations.",
-    ],
-    included: [
-      "Planned preventive maintenance schedules for electrical, plumbing and HVAC systems",
-      "Routine checks of distribution boards, wiring and lighting by qualified technicians",
-      "Plumbing upkeep covering pumps, water lines, fixtures and drainage",
-      "HVAC servicing support, including filter cleaning and routine performance checks",
-      "Breakdown attendance with 24/7 on-call response for contracted clients",
-      "Maintenance logs and monthly reports showing work completed and issues found",
-    ],
-    faqs: [
-      [
-        "What does MEP maintenance include?",
-        "MEP maintenance includes the upkeep of mechanical, electrical and plumbing systems, such as HVAC equipment, electrical panels and lighting, pumps, water supply lines and drainage. ECFS combines planned preventive maintenance with breakdown support, carried out by trained technicians and recorded in monthly reports. The exact scope is set after a free site assessment.",
-      ],
-      [
-        "How often should HVAC and electrical systems be serviced?",
-        "HVAC and electrical systems should follow a planned preventive maintenance schedule, typically with monthly or quarterly checks depending on the equipment, its age and how heavily it is used. Manufacturer guidance also shapes the interval. ECFS sets the schedule after reviewing your installed systems during a free site assessment.",
-      ],
-      [
-        "Do you offer 24/7 emergency maintenance?",
-        "Yes, ECFS offers 24/7 on-call response for breakdowns and urgent faults to clients on a maintenance contract. Response arrangements, escalation contacts and covered systems are defined in the SLA. Round-the-clock support is reserved for contracted clients, so it is worth agreeing it before a problem arises.",
-      ],
-      [
-        "Can MEP maintenance be combined with housekeeping in one contract?",
-        "Yes, ECFS can combine MEP maintenance with housekeeping, pest control and manpower under one integrated facility management contract. You get one point of contact, one invoice and one set of monthly reports covering both technical and cleaning services, which makes it easier to track performance across the site.",
-      ],
-    ],
-  },
   "pest-control": {
     heading: "Pest prevention built into your site’s routine",
     overview: [
       "Integrated pest control treats pest management as an ongoing programme rather than a one-off spray. It combines inspection, targeted treatment, monitoring and preventive measures to keep cockroaches, ants, termites, flies, mosquitoes and rodents under control. The approach looks at why pests are getting in and staying, not just at what is visible.",
       "It suits offices, commercial kitchens, canteens, hospitals, warehouses, factories, schools and residential societies, particularly where hygiene standards are audited or where food and patients are involved. Treatments are planned to cause minimal disruption to work, and odourless options are used where people are present.",
-      "ECFS starts with a free site assessment to identify activity, entry points and conditions that attract pests, such as moisture, waste storage and gaps around drains. Trained technicians then carry out treatments using regulation-compliant methods suited to occupied spaces. Follow-up visits monitor results, and service records are shared with you, which helps with hygiene and compliance audits. Pest control can run on its own or as part of an integrated housekeeping contract, so cleaning and pest management reinforce each other.",
+      "ECFS starts with a free site assessment to identify activity, entry points and conditions that attract pests, such as moisture, waste storage and gaps around drains. Trained pest control staff then carry out treatments using regulation-compliant methods suited to occupied spaces. Follow-up visits monitor results, and service records are shared with you, which helps with hygiene and compliance audits. Pest control can run on its own or as part of an integrated housekeeping contract, so cleaning and pest management reinforce each other.",
     ],
     included: [
       "Initial site inspection to identify pest activity and entry points",
-      "Cockroach, ant and crawling-insect treatment by trained technicians",
+      "Cockroach, ant and crawling-insect treatment by trained pest control staff",
       "Rodent control using monitored bait stations placed around the site",
       "Fly and mosquito management for kitchens, canteens and outdoor areas",
       "Termite management for structures and woodwork, scoped after inspection",
@@ -159,7 +125,7 @@ export const servicePageContent: Record<string, PageContent> = {
       ],
       [
         "Is pest control safe in offices, kitchens and hospitals?",
-        "Pest control is safe in occupied premises when it is planned and carried out by trained technicians using regulation-compliant methods suited to the space. ECFS uses odourless treatments where people are present and schedules work to limit disruption. Kitchens and patient areas are treated with extra care, and any precautions for staff are explained before the visit.",
+        "Pest control is safe in occupied premises when it is planned and carried out by trained pest control staff using regulation-compliant methods suited to the space. ECFS uses odourless treatments where people are present and schedules work to limit disruption. Kitchens and patient areas are treated with extra care, and any precautions for staff are explained before the visit.",
       ],
       [
         "What pests does integrated pest control cover?",
@@ -167,19 +133,19 @@ export const servicePageContent: Record<string, PageContent> = {
       ],
       [
         "How is pest control priced for businesses?",
-        "Business pest control is usually priced as a fixed monthly contract, based on the area treated, the pests involved and the number of visits required. ECFS provides an exact price after a free site inspection. Pest control can also be bundled into an integrated facility management contract with housekeeping and maintenance.",
+        "Business pest control is usually priced as a fixed monthly contract, based on the area treated, the pests involved and the number of visits required. ECFS provides an exact price after a free site inspection. Pest control can also be bundled into an integrated facility management contract with housekeeping and manpower.",
       ],
     ],
   },
   "manpower-payroll": {
     heading: "Trained people, with the paperwork handled",
     overview: [
-      "Manpower and payroll outsourcing gives you the staff your site needs without taking on the hiring, administration and statutory compliance yourself. ECFS supplies housekeepers, technicians, pantry staff, front-office assistants and general support workers, and keeps them on our own payroll. Salaries, Provident Fund and ESIC contributions, and the associated filings are managed by ECFS rather than your HR team.",
+      "Manpower and payroll outsourcing gives you the staff your site needs without taking on the hiring, administration and statutory compliance yourself. ECFS supplies housekeepers, pantry staff, front-office assistants and general support workers, and keeps them on our own payroll. Salaries, Provident Fund and ESIC contributions, and the associated filings are managed by ECFS rather than your HR team.",
       "This model suits businesses with fluctuating headcount, factories that need dependable shift workers, hospitals that require round-the-clock support staff, and offices that want to keep non-core roles off their own books. It also helps organisations expanding into new cities, since ECFS operates across India.",
       "Every engagement starts with a free assessment of the roles, shifts and skills you need. Candidates are screened, background-checked and trained before deployment, then placed under a site supervisor who handles attendance, discipline and day-to-day issues. If someone is absent, ECFS works to arrange cover so your operations are not left short. You receive one GST-compliant invoice and monthly reporting on the team deployed at your site.",
     ],
     included: [
-      "Screened, background-checked housekeeping, technical and support staff",
+      "Screened, background-checked housekeeping, pantry and support staff",
       "Pre-deployment training matched to the role and the site",
       "Monthly salary processing for every deployed staff member",
       "PF and ESIC deductions, contributions and filings handled by ECFS",
@@ -193,15 +159,49 @@ export const servicePageContent: Record<string, PageContent> = {
       ],
       [
         "Is ECFS manpower PF and ESIC compliant?",
-        "Yes, ECFS is registered for PF and ESIC and manages statutory deductions, contributions and filings for all deployed staff. ECFS is also GST compliant, so invoicing meets tax requirements. This reduces the compliance burden on your organisation when you use contract manpower for housekeeping, technical or support roles.",
+        "Yes, ECFS is registered for PF and ESIC and manages statutory deductions, contributions and filings for all deployed staff. ECFS is also GST compliant, so invoicing meets tax requirements. This reduces the compliance burden on your organisation when you use contract manpower for housekeeping, pantry or support roles.",
       ],
       [
         "What types of staff can ECFS provide?",
-        "ECFS provides housekeeping staff, technicians for electrical, plumbing and HVAC work, pantry staff, front-office and administrative assistants, and general support personnel. Every person is screened, background-checked and trained before deployment and works under a site supervisor. Staffing levels and shift patterns are agreed after a free assessment of your requirements.",
+        "ECFS provides housekeeping staff, pantry staff, front-office and administrative assistants, and general support personnel. Every person is screened, background-checked and trained before deployment and works under a site supervisor. Staffing levels and shift patterns are agreed after a free assessment of your requirements.",
       ],
       [
         "How is manpower supply priced?",
         "Manpower supply is usually priced per deployment, based on the role, number of staff, shift hours and applicable statutory costs such as PF and ESIC. Some clients prefer a fixed monthly contract covering a defined team. ECFS provides an itemised quote after reviewing your staffing needs during a free assessment.",
+      ],
+    ],
+  },
+  "labour-contractor-services": {
+    heading: "Contract labour, supplied and managed for you",
+    overview: [
+      "Labour contractor services give you the workers your site needs for day-to-day operations without adding them to your own rolls. ECFS supplies semi-skilled and unskilled labour such as loading and unloading crews, material handlers, packing and dispatch helpers, production-line helpers and general helpers. The workers are employed by ECFS, which pays their wages and manages PF, ESIC and the related filings, while they work at your premises to your schedule.",
+      "This model suits factories, warehouses, pharmaceutical units and other industrial sites where labour needs rise and fall with production, seasons or new orders. It also helps when you need a crew quickly for a specific job, such as clearing a backlog of shipments or supporting a plant shutdown, and when you are setting up a new site in another city, since ECFS works across India.",
+      "Every engagement starts with a free assessment of the tasks, shifts and headcount involved. Workers are screened and background-checked, briefed on your site rules and safety requirements, and placed under an ECFS supervisor who manages attendance, discipline and day-to-day issues. If someone is absent, ECFS works to arrange a replacement so the line keeps moving. You receive one GST-compliant invoice and monthly reporting on the labour deployed, with attendance and statutory records kept by ECFS.",
+    ],
+    included: [
+      "Semi-skilled and unskilled workers for loading, unloading, material handling, packing and dispatch",
+      "Production-line and general helpers scaled to your shifts and seasonal peaks",
+      "Screening, background checks and a site-rules and safety briefing before deployment",
+      "Wages paid by ECFS, with PF and ESIC deductions, contributions and filings handled",
+      "An ECFS supervisor for attendance, discipline and replacements when workers are absent",
+      "Attendance and statutory records kept by ECFS, and one GST-compliant monthly invoice",
+    ],
+    faqs: [
+      [
+        "What does a labour contractor do?",
+        "A labour contractor supplies workers to another company's site and employs them itself. ECFS recruits and screens the workers, pays their wages, manages PF and ESIC, keeps attendance and statutory records, and supervises them at your premises, while you direct the work they do day to day.",
+      ],
+      [
+        "How is labour contracting different from manpower and payroll services?",
+        "Labour contracting focuses on semi-skilled and unskilled workers for operational tasks such as loading, packing and line support, usually at factories and warehouses, with headcount that changes with production. Manpower and payroll services supply housekeeping, pantry and front-office staff for steadier roles. Both are employed by ECFS with PF and ESIC handled.",
+      ],
+      [
+        "Why does contractor compliance matter to the company hiring the labour?",
+        "Under Indian labour law, the company where contract workers are deployed can be held responsible if the contractor fails to pay wages or statutory dues. That is why ECFS pays wages and PF and ESIC contributions itself and keeps the related records, so you can check that the workers at your site are paid and covered.",
+      ],
+      [
+        "How quickly can ECFS supply contract labour?",
+        "Timelines depend on the number of workers, the tasks and the location. ECFS starts with a free assessment of your requirement, then confirms headcount, shift timings and a start date in a written proposal. For ongoing contracts, extra workers can be added for peaks once the scope is agreed.",
       ],
     ],
   },
@@ -278,7 +278,7 @@ export const servicePageContent: Record<string, PageContent> = {
     overview: [
       "Gardening and landscape upkeep covers the regular care that outdoor and planted areas need to stay healthy and presentable. That includes mowing and edging lawns, pruning hedges and shrubs, weeding beds, watering, maintaining potted plants and planters, and clearing leaves and garden waste. Well-kept grounds are often the first thing a visitor notices about a building.",
       "The service suits corporate campuses, offices with indoor planters, factories with landscaped frontages, hospitals, schools, hotels and residential societies with shared gardens. Needs vary widely, from a few planters at a reception to lawns, roadside verges and podium gardens across a large site.",
-      "ECFS begins with a free site assessment to look at plant types, lawn areas, water availability and how the seasons affect your grounds, from pre-monsoon preparation to heavier care in the dry months. We then agree a maintenance schedule and deploy trained gardeners, either full-time on site or on scheduled visits. A supervisor tracks the work through checklists, and monthly reviews let you request seasonal changes. Eco-friendly practices, such as careful watering and composting garden waste where space allows, are applied to suit the site.",
+      "ECFS begins with a free site assessment to look at plant types, lawn areas, water availability and how the seasons affect your grounds, from pre-monsoon preparation to heavier care in the dry months. We then agree a care schedule and deploy trained gardeners, either full-time on site or on scheduled visits. A supervisor tracks the work through checklists, and monthly reviews let you request seasonal changes. Eco-friendly practices, such as careful watering and composting garden waste where space allows, are applied to suit the site.",
     ],
     included: [
       "Lawn mowing, edging and turf care on a regular schedule",

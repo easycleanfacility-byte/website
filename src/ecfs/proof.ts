@@ -2,7 +2,7 @@
 // Organization schema. Only verified facts belong here: a figure or certificate
 // with no value stays hidden on the page and out of structured data. Never fill
 // these with estimates or competitor-style round numbers.
-import { company, industries, secondary, services } from "./content";
+import { company, industries, secondary, services, yearsOperating } from "./content";
 
 export type ProofStat = {
   /** Display value, e.g. "1,200+". `null` hides the stat until ECFS supplies it. */
@@ -20,7 +20,7 @@ export type Credential = {
   href?: string;
 };
 
-const yearsOperating = new Date().getFullYear() - company.since;
+export { yearsOperating };
 
 /**
  * Owner-supplied figures. Each starts empty; set `value` once ECFS confirms it
@@ -54,7 +54,7 @@ const derivedFigures: ProofStat[] = [
   {
     value: String(services.length + secondary.length),
     label: "Service lines",
-    detail: "Soft services, hard services and manpower",
+    detail: "Cleaning, support services and manpower",
   },
   {
     value: String(industries.length),

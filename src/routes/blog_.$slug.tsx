@@ -1,6 +1,6 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { ArrowUpRight, Check } from "lucide-react";
-import { blogTopics, findBlogPost, relatedBlogPosts } from "@/ecfs/blog";
+import { blogTopics, findBlogPost, relatedBlogPosts, retiredBlogSlugs } from "@/ecfs/blog";
 import { Footer, Header } from "@/ecfs/Chrome";
 import { company } from "@/ecfs/content";
 import { AssessmentBand, PhotoMasthead } from "@/ecfs/PageVisuals";
@@ -10,6 +10,7 @@ import { breadcrumbs, headMeta, pageUrl, schemaScript } from "@/ecfs/seo";
 const blogDirectory = { name: "Blog", path: "/blog" } as const;
 export const Route = createFileRoute("/blog_/$slug")({
   loader: ({ params }) => {
+    if (retiredBlogSlugs.has(params.slug)) throw redirect({ to: "/blog", statusCode: 301 });
     const post = findBlogPost(params.slug);
     if (!post) throw notFound();
     return post;
@@ -21,7 +22,14 @@ export const Route = createFileRoute("/blog_/$slug")({
       };
     const path = `/blog/${post.slug}`;
     return {
-      ...headMeta(`${post.title} | ECFS`, post.description, path, "article", post.image),
+      // Search results cut titles at about 60 characters, so long titles drop the brand suffix.
+      ...headMeta(
+        post.title.length > 52 ? post.title : `${post.title} | ECFS`,
+        post.description,
+        path,
+        "article",
+        post.image,
+      ),
       scripts: [
         schemaScript([
           breadcrumbs(post.title, path, blogDirectory),

@@ -4,8 +4,8 @@ export const industryPageContent: Record<string, PageContent> = {
   "facility-management-for-offices": {
     heading: "Workplaces that stay clean, staffed and running",
     overview: [
-      "Offices and tech parks see heavy use for long hours. Workstations, meeting rooms, washrooms and pantries need attention many times a day, reception sets the first impression for every visitor, and a failed air-conditioning unit or tripped circuit can stop a floor of people from working. Many admin teams end up managing separate vendors for cleaning, pantry staff and maintenance, with no single view of who is responsible when something slips.",
-      "ECFS brings these services under one contract. Trained housekeeping teams follow daily checklists for desks, common areas and washrooms, while pantry and front-office staff keep tea, coffee, visitor handling and mailroom tasks moving. Our MEP technicians handle routine electrical, plumbing and HVAC upkeep, so small faults are caught before they turn into downtime.",
+      "Offices and tech parks see heavy use for long hours. Workstations, meeting rooms, washrooms and pantries need attention many times a day, reception sets the first impression for every visitor, and an unstocked washroom or untidy pantry is noticed straight away. Many admin teams end up managing separate vendors for cleaning, pantry staff and front-office support, with no single view of who is responsible when something slips.",
+      "ECFS brings these services under one contract. Trained housekeeping teams follow daily checklists for desks, common areas and washrooms, while pantry and front-office staff keep tea, coffee, visitor handling and mailroom tasks moving. Pest control can be scheduled under the same contract, so hygiene is managed alongside daily cleaning.",
       "You get one point of contact, a site supervisor, agreed SLAs and a monthly report covering attendance, audits and open issues. Deep cleaning, carpet care and glass cleaning can be scheduled after hours or at weekends, so work carries on without disruption, and 24/7 on-call support is available for contracted clients.",
     ],
     included: [
@@ -13,7 +13,7 @@ export const industryPageContent: Record<string, PageContent> = {
       "Washroom hygiene rounds with checklists and consumable restocking",
       "Pantry staff for tea and coffee service, dishwashing and pantry upkeep",
       "Front-office and reception support, visitor handling and mailroom assistance",
-      "Routine electrical, plumbing and HVAC maintenance by MEP technicians",
+      "Integrated pest control scheduled under the same contract",
       "After-hours deep cleaning, carpet shampooing and interior glass cleaning",
     ],
     faqs: [
@@ -26,8 +26,8 @@ export const industryPageContent: Record<string, PageContent> = {
         "Yes, cleaning can be scheduled before staff arrive, after they leave or at weekends. Many offices keep a small day team for washrooms, pantries and spills, with deep cleaning, carpet care and glass work done after hours. We agree the timetable with you in the proposal and SLA.",
       ],
       [
-        "Can one company handle office cleaning, pantry staff and maintenance?",
-        "Yes, ECFS covers housekeeping, pantry and front-office support, and MEP maintenance under one contract. You deal with a single point of contact and receive one monthly report instead of coordinating several vendors. Services can start with housekeeping alone and expand as your needs change.",
+        "Can one company handle office cleaning, pantry staff and front-office support?",
+        "Yes, ECFS covers housekeeping, pantry and front-office support, and pest control under one contract. You deal with a single point of contact and receive one monthly report instead of coordinating several vendors. Services can start with housekeeping alone and expand as your needs change.",
       ],
       [
         "How is office facility management priced?",
@@ -39,14 +39,14 @@ export const industryPageContent: Record<string, PageContent> = {
     heading: "Clean, safe floors for round-the-clock production",
     overview: [
       "Manufacturing sites collect oil, coolant, metal swarf, dust and packaging waste faster than most buildings. Slippery or cluttered floors raise the risk of accidents, dust builds up on machines and ducts, and production rarely stops long enough for a thorough clean. Plants running multiple shifts also need dependable workers for loading, material handling and housekeeping, and every worker on site has to be on the right side of labour compliance.",
-      "ECFS plans industrial cleaning around your shift pattern and production calendar. Our teams handle shop-floor and machine-area housekeeping, degreasing, scrap and waste collection to designated points, and deeper cleaning during shutdowns or maintenance windows. Canteens, washrooms, offices and changing rooms are covered too, so the whole site stays in order rather than just the production line.",
+      "ECFS plans industrial cleaning around your shift pattern and production calendar. Our teams handle shop-floor and machine-area housekeeping, degreasing, scrap and waste collection to designated points, and deeper cleaning during planned shutdowns. Canteens, washrooms, offices and changing rooms are covered too, so the whole site stays in order rather than just the production line.",
       "Where you need extra hands, we supply screened labour for helper and housekeeping roles, with PF, ESIC and payroll managed by ECFS. A site supervisor runs daily checklists and reports to one point of contact on your side. We work with factories across GIDC estates in Gujarat and support plants elsewhere in India through our PAN India coverage.",
     ],
     included: [
       "Shop-floor sweeping, scrubbing and degreasing scheduled around each production shift",
       "Machine-area housekeeping and dust removal from equipment surrounds and ledges",
       "Collection of scrap and general waste to your designated segregation points",
-      "Deep cleaning during planned shutdowns, maintenance windows and line changeovers",
+      "Deep cleaning during planned shutdowns and line changeovers",
       "Canteen, washroom, changing room and admin block housekeeping",
       "Screened labour supply with PF, ESIC and payroll handled by ECFS",
     ],
@@ -57,7 +57,7 @@ export const industryPageContent: Record<string, PageContent> = {
       ],
       [
         "Can factory cleaning be scheduled around production shifts?",
-        "Yes, we build the cleaning plan around your shift timings and production calendar. Routine housekeeping runs between or alongside shifts in agreed zones, and heavier work such as degreasing or high-level dust removal is planned for shutdowns, weekends or maintenance windows so output is not affected.",
+        "Yes, we build the cleaning plan around your shift timings and production calendar. Routine housekeeping runs between or alongside shifts in agreed zones, and heavier work such as degreasing or high-level dust removal is planned for shutdowns, weekends or line changeovers so output is not affected.",
       ],
       [
         "Do you supply contract labour for manufacturing units?",
@@ -107,7 +107,7 @@ export const industryPageContent: Record<string, PageContent> = {
     heading: "Clean, well-run campuses for students and staff",
     overview: [
       "Schools, colleges and universities spread their facilities across classrooms, laboratories, libraries, hostels, canteens, sports grounds and administrative blocks. Each space has its own rhythm: classrooms empty between lectures, hostels are lived in day and night, and the workload rises sharply around admissions, examinations, convocations and festivals. Campus managers need cleaning that fits the academic calendar and staff they can trust around students.",
-      "ECFS plans campus housekeeping around your timetable. Classrooms, corridors and washrooms are cleaned before the day starts and refreshed between sessions, while hostels receive routine room-block, common-room and mess-area cleaning. Our gardening teams look after lawns and landscaped areas, and MEP technicians handle routine electrical and plumbing upkeep so fans, lights and water supply keep working.",
+      "ECFS plans campus housekeeping around your timetable. Classrooms, corridors and washrooms are cleaned before the day starts and refreshed between sessions, while hostels receive routine room-block, common-room and mess-area cleaning. Our gardening teams look after lawns and landscaped areas, and pest control can be scheduled to keep classrooms, hostels and mess areas hygienic.",
       "For events such as annual days, exams and convocations, we provide extra housekeeping before, during and after the day. Every staff member deployed on campus is screened, background-checked and trained, and wears uniform throughout. Vacation periods are a good window for deep cleaning, floor polishing and water-tank cleaning, which we can schedule on request.",
     ],
     included: [
@@ -142,7 +142,7 @@ export const industryPageContent: Record<string, PageContent> = {
     overview: [
       "In retail, the condition of a showroom affects how customers judge the brand. Smudged glass, dusty displays, dull floors and untidy trial rooms are noticed straight away. Stores have short windows for proper cleaning, usually before opening or after closing, and busy days bring spills, footfall marks and washrooms that need attention every hour. Chains also want the same standard at every branch.",
       "ECFS schedules retail cleaning around your trading hours. Main cleaning happens before opening, so floors, counters, display units and mirrors are ready when the first customer walks in, and a day attendant can handle spills, washrooms and quick touch-ups during business hours. Entrance glass and shopfronts are cleaned regularly, and our specialised teams handle glass façade cleaning and floor or marble polishing at night or on low-traffic days.",
-      "For multi-location retailers, the same checklists and supervision standards apply across branches, with one point of contact and monthly reporting. Pest control and routine MEP upkeep can be added to the same contract to keep lighting, air conditioning and plumbing in working order. Every engagement starts with a free site assessment of your store.",
+      "For multi-location retailers, the same checklists and supervision standards apply across branches, with one point of contact and monthly reporting. Pest control can be added to the same contract, so stores stay hygienic as well as presentable. Every engagement starts with a free site assessment of your store.",
     ],
     included: [
       "Pre-opening cleaning of floors, counters, display units, mirrors and trial rooms",
@@ -174,15 +174,14 @@ export const industryPageContent: Record<string, PageContent> = {
   "facility-management-for-societies": {
     heading: "Well-kept common areas residents notice every day",
     overview: [
-      "Residential societies share lobbies, lifts, staircases, corridors, parking, gardens, clubhouses and water tanks among hundreds of residents. Committees run by volunteers often find themselves chasing separate contractors for cleaning, gardening and repairs, handling complaints about absent staff, and checking whether workers are paid properly. When common areas slip, residents notice immediately and the committee hears about it.",
-      "ECFS takes on day-to-day upkeep under one contract. Housekeeping teams clean lobbies, lifts, staircases, corridors and basements on a fixed schedule, and gardeners maintain lawns, plants and landscaped areas. Our technicians handle routine electrical and plumbing maintenance in common areas, and pest control, water-tank cleaning and solar panel cleaning can be scheduled on request.",
+      "Residential societies share lobbies, lifts, staircases, corridors, parking, gardens, clubhouses and water tanks among hundreds of residents. Committees run by volunteers often find themselves chasing separate contractors for cleaning, gardening and pest control, handling complaints about absent staff, and checking whether workers are paid properly. When common areas slip, residents notice immediately and the committee hears about it.",
+      "ECFS takes on day-to-day upkeep under one contract. Housekeeping teams clean lobbies, lifts, staircases, corridors and basements on a fixed schedule, and gardeners maintain lawns, plants and landscaped areas. Pest control, water-tank cleaning and solar panel cleaning can be scheduled on request.",
       "We also provide security support staff for gate duty and visitor management, deployed and supervised alongside the rest of the team. All staff are screened, background-checked and trained, with PF, ESIC and payroll handled by ECFS, so the committee does not have to manage individual workers. A site supervisor reports to one committee contact, and monthly reports show attendance, completed work and pending issues.",
     ],
     included: [
       "Daily cleaning of lobbies, lifts, staircases, corridors and basement parking",
-      "Gardening and maintenance of lawns, plants and landscaped common areas",
+      "Gardening and care of lawns, plants and landscaped common areas",
       "Security support staff for gate duty, visitor registers and vehicle entry",
-      "Routine electrical and plumbing upkeep for common areas and shared services",
       "Water-tank, solar panel cleaning and pest control scheduled on request",
       "Clubhouse, gym and community hall housekeeping, including event cleanup",
     ],
@@ -192,8 +191,8 @@ export const industryPageContent: Record<string, PageContent> = {
         "Yes, ECFS provides housekeeping for apartment complexes, gated communities and residential societies. Our teams clean lobbies, lifts, staircases, corridors, parking and clubhouses on an agreed schedule. Staffing is planned after a free site assessment based on the number of towers, common areas and residents.",
       ],
       [
-        "Can one agency handle cleaning, gardening and maintenance for our society?",
-        "Yes, ECFS covers housekeeping, gardening, security support and routine common-area maintenance under one contract. The committee deals with a single point of contact and receives one monthly report. This saves volunteer committee members from coordinating several contractors and checking each one separately.",
+        "Can one agency handle cleaning, gardening and security support for our society?",
+        "Yes, ECFS covers housekeeping, gardening, security support and pest control under one contract. The committee deals with a single point of contact and receives one monthly report. This saves volunteer committee members from coordinating several contractors and checking each one separately.",
       ],
       [
         "Do you provide security guards for housing societies?",
@@ -209,7 +208,7 @@ export const industryPageContent: Record<string, PageContent> = {
     heading: "Disciplined cleaning that follows your quality procedures",
     overview: [
       "Pharmaceutical plants hold housekeeping to a higher standard than most industries. Production, packing and warehouse areas need cleaning that follows written procedures, uses approved agents and leaves a record of what was done. Staff entering controlled areas must follow gowning and entry rules, and any lapse in documentation can create problems during audits by the client’s quality team or regulators.",
-      "ECFS provides housekeeping staff trained to work within your site’s rules. Our teams follow cleaning routines aligned to your quality procedures, using the methods, agents, frequencies and logbooks your quality assurance team specifies. We clean controlled-environment areas to your instructions, along with corridors, airlocks, warehouses, utilities, canteens, washrooms and administrative blocks, and we support waste movement in line with your site’s segregation procedures.",
+      "ECFS provides housekeeping staff trained to work within your site’s rules. Our teams follow cleaning routines aligned to your quality procedures, using the methods, agents, frequencies and logbooks your quality assurance team specifies. We clean controlled-environment areas to your instructions, along with corridors, airlocks, warehouses, utility areas, canteens, washrooms and administrative blocks, and we support waste movement in line with your site’s segregation procedures.",
       "Before deployment, staff are screened, background-checked and briefed on your SOPs, gowning practices and access restrictions, and they are retrained when procedures change. A site supervisor runs daily checks, keeps records in the formats you require and makes them available for your internal audits. Validation, qualification and release decisions stay with your quality team, while ECFS supplies dependable, documented housekeeping.",
     ],
     included: [
@@ -244,7 +243,7 @@ export const industryPageContent: Record<string, PageContent> = {
     overview: [
       "Shopping malls combine huge floor areas with constant footfall, especially on weekends, holidays and during sale seasons. Atriums, food courts, escalators, parking levels and restrooms need continuous attention while shoppers are present, and large glass surfaces and marble floors lose their finish quickly without regular care. Mall management also hosts events and promotions that leave extra cleanup behind.",
       "ECFS uses mechanized cleaning for large floors, with scrubber-driers and similar machines covering common areas and parking levels efficiently before opening and after closing. During trading hours, roving teams handle spills, litter, food court tables and escalator touch points. Restrooms are kept on frequent hygiene rounds with checklists and restocking, as they are one of the areas shoppers notice most.",
-      "Our specialised teams take care of glass façade and high-rise cleaning, skylights and floor or marble polishing on scheduled cycles. For events, launches and festive promotions, we deploy additional housekeeping for setup, the event itself and cleanup. Pest control and MEP maintenance can be included in the same contract, coordinated by one site supervisor and one point of contact for mall management.",
+      "Our specialised teams take care of glass façade and high-rise cleaning, skylights and floor or marble polishing on scheduled cycles. For events, launches and festive promotions, we deploy additional housekeeping for setup, the event itself and cleanup. Pest control can be included in the same contract, coordinated by one site supervisor and one point of contact for mall management.",
     ],
     included: [
       "Mechanized scrubbing of atriums, concourses and parking levels outside trading hours",

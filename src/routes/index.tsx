@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Header, Footer } from "@/ecfs/Chrome";
-import { FacilityExperience, Hero } from "@/ecfs/Hero";
+import { Hero } from "@/ecfs/Hero";
 import { Services, Industries, WhyECFS, Process, TrackRecord, FAQ } from "@/ecfs/Sections";
 import { ClientLogoMarquee, Testimonials } from "@/ecfs/Testimonials.tsx";
 import { AssessmentBand } from "@/ecfs/PageVisuals";
 import { VideoShowcase } from "@/ecfs/Media";
+import { WorkplaceParallax } from "@/ecfs/WorkplaceParallax";
 import { headMeta, homeDesc, homeSchema, homeTitle } from "@/ecfs/seo";
 
 export const Route = createFileRoute("/")({
@@ -25,7 +26,7 @@ function Index() {
         <Process />
         <TrackRecord />
         <Testimonials />
-        <FacilityExperience />
+        <WorkplaceParallax />
         <FAQ />
         <AssessmentBand />
       </main>

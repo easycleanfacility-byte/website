@@ -1,29 +1,54 @@
-# Welcome to your Lovable project
+# Easy Clean Facility Services website
 
-This project was built with [Lovable](https://lovable.dev).
+TanStack Start (React, server-rendered) site for ECFS, with an admin panel at `/admin`.
 
-## Build with Lovable
+## Run it locally
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Requires Node.js 24 or newer (the database uses Node's built-in `node:sqlite`).
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+npm install
+npm run dev          # http://localhost:8080
 ```
 
-## Built with
+### Create an admin account
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+```sh
+npm run admin:create -- you@company.in
+```
+
+It asks for a password (at least 10 characters). Run it again with the same email to reset
+a forgotten password. Then sign in at `/admin`. More admins can be added from the panel.
+
+## The admin panel
+
+| Section | What it does |
+| --- | --- |
+| Dashboard | New enquiries at a glance |
+| Enquiries | Every contact-form submission: search, filter, mark contacted or closed, notes, CSV export |
+| Blog | Write, edit, unpublish or delete posts, with a cover image |
+| Page content | Edit the home page, services, industries and service-area pages, FAQs, reviews, site photos and videos. "Restore original" undoes your edits |
+| Images & videos | Upload JPG/PNG/WebP images (8 MB) and MP4/WebM videos (150 MB) |
+| Admins | Add or remove admins, change your password |
+
+## Production
+
+```sh
+npm run build
+npm start            # PORT=3000 by default; set PORT to change it
+```
+
+The site needs a host with a **persistent disk** (a VPS, or a platform with a mounted volume),
+because the database and uploads live on disk:
+
+- `DATA_DIR` – folder for `ecfs.db` and `uploads/` (default `./data`). **Back it up.**
+- `VITE_SITE_URL` – public address used in canonical links and the sitemap (set at build time).
+- Run it behind HTTPS (the admin cookie is marked Secure in production).
+
+## Checks
+
+```sh
+npm test
+npm run lint
+npx tsc --noEmit
+```

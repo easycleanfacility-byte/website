@@ -1,23 +1,49 @@
-import { company, faqs, managingDirector } from "./content";
+import { company, faqs, homeCopy, managingDirector } from "./content";
 import { photos, type FacilityImage } from "./imagery";
 import { certifications, reportedFigures } from "./proof";
 
 type ShareImage = FacilityImage & { width?: number; height?: number };
 // Default link-preview image for social shares (closest stock photo to the 1.91:1 card shape).
-const shareImage: ShareImage = { ...photos.atrium, width: 1673, height: 940 };
+// Read at call time so a replacement uploaded in the admin panel is used; the pixel size
+// is only known for the original photo.
+const originalShareUrl = photos.atrium.url;
+const shareImage = (): ShareImage =>
+  photos.atrium.url === originalShareUrl
+    ? { ...photos.atrium, width: 1673, height: 940 }
+    : { ...photos.atrium };
 
-export const homeHeading = `Facility Management Services in ${company.coverage.country}`;
-export const homeTitle = `${homeHeading} | ECFS`;
-export const homeDesc = `ECFS provides integrated facility management services in ${company.coverage.country}, including housekeeping, commercial cleaning and MEP maintenance. Book a free site assessment.`;
+// Live bindings: rebuildSeo() reassigns these after admin edits (see content-registry.ts).
+export let homeHeading = homeCopy.heroHeading;
+export let homeTitle = `${homeHeading} | ECFS`;
+export let homeDesc = homeCopy.metaDescription;
 export const coverageArea = { "@type": "Country", name: company.coverage.country };
-export const siteOrigin = "https://ecfs-living-facility-recreation.lovable.app";
+/** Default public address, used until a custom domain is configured. */
+export const defaultSiteOrigin = "https://ecfs-living-facility-recreation.lovable.app";
+/**
+ * The site's official address for canonical links, the sitemap, robots.txt,
+ * llms.txt and structured data. To move to a custom domain, set VITE_SITE_URL
+ * (e.g. https://www.easycleanfacility.in) in the build environment; nothing
+ * else needs to change.
+ */
+export const siteOrigin = normalizeOrigin(import.meta.env.VITE_SITE_URL) ?? defaultSiteOrigin;
+
+function normalizeOrigin(value: unknown) {
+  if (typeof value !== "string" || !value.trim()) return undefined;
+  try {
+    return new URL(value.trim()).origin;
+  } catch {
+    return undefined;
+  }
+}
 export const pageUrl = (path: string) => new URL(path, siteOrigin).href;
+/** Absolute JSON-LD id of the company, shared by every page's structured data. */
+export const organizationId = pageUrl("/#organization");
 export const headMeta = (
   title: string,
   description: string,
   path: string,
   type = "website",
-  image: ShareImage = shareImage,
+  image: ShareImage = shareImage(),
 ) => ({
   meta: [
     { title },
@@ -49,13 +75,15 @@ const address = {
 };
 const organization = {
   "@type": "Organization",
-  "@id": "/#organization",
+  "@id": organizationId,
   name: company.name,
   legalName: company.legal,
   foundingDate: String(company.since),
   telephone: company.tel,
   email: company.email,
-  logo: "/ecfs-logo.png",
+  logo: pageUrl("/ecfs-logo.png"),
+  address,
+  ...(company.profiles.length > 0 && { sameAs: [...company.profiles] }),
   // Shares the proof module with the home-page Track record section; empty entries stay out.
   ...(certifications.length > 0 && {
     hasCredential: certifications.map((c) => ({
@@ -74,39 +102,52 @@ const organization = {
 };
 export const managingDirectorSchema = {
   "@type": "Person",
-  "@id": "/about#managing-director",
+  "@id": pageUrl("/about#managing-director"),
   name: managingDirector.name.replace(/^Mr\.\s*/, ""),
   honorificPrefix: "Mr.",
   jobTitle: managingDirector.role,
-  worksFor: { "@id": "/#organization" },
+  worksFor: { "@id": organizationId },
 };
 const business = {
   "@type": "ProfessionalService",
-  "@id": "/#office",
+  "@id": pageUrl("/#office"),
   name: company.name,
   telephone: company.tel,
   email: company.email,
   address,
   areaServed: coverageArea,
-  openingHoursSpecification: {
-    "@type": "OpeningHoursSpecification",
-    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-    opens: "09:00",
-    closes: "19:00",
-  },
-  parentOrganization: { "@id": "/#organization" },
+  parentOrganization: { "@id": organizationId },
 };
-// Exact office coordinates and verified social URLs were not provided.
+/** Bhubaneswar regional office, so ECFS can appear in Odisha local results too. */
+const regionalBusiness = {
+  "@type": "ProfessionalService",
+  "@id": pageUrl("/#office-bhubaneswar"),
+  name: `${company.name} – Bhubaneswar`,
+  telephone: company.tel,
+  email: company.email,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "EB-396, Stage 2, Laxmi Sagar, Brit Colony",
+    addressLocality: "Bhubaneswar",
+    addressRegion: "Odisha",
+    postalCode: "751006",
+    addressCountry: "IN",
+  },
+  areaServed: { "@type": "State", name: "Odisha" },
+  parentOrganization: { "@id": organizationId },
+};
+// Exact office coordinates were not provided. Social and listing profiles go in
+// `company.profiles` (content.ts) and are published as `sameAs` once added.
 export function breadcrumbs(name?: string, path?: string, parent?: { name: string; path: string }) {
   return {
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "/" },
+      { "@type": "ListItem", position: 1, name: "Home", item: pageUrl("/") },
       ...(parent
-        ? [{ "@type": "ListItem", position: 2, name: parent.name, item: parent.path }]
+        ? [{ "@type": "ListItem", position: 2, name: parent.name, item: pageUrl(parent.path) }]
         : []),
       ...(name && path
-        ? [{ "@type": "ListItem", position: parent ? 3 : 2, name, item: path }]
+        ? [{ "@type": "ListItem", position: parent ? 3 : 2, name, item: pageUrl(path) }]
         : []),
     ],
   };
@@ -128,5 +169,13 @@ export const faqPageSchema = (items: readonly (readonly string[])[]) => ({
     acceptedAnswer: { "@type": "Answer", text },
   })),
 });
-export const faqSchema = faqPageSchema(faqs);
-export const homeSchema = schemaScript([organization, business, breadcrumbs(), faqSchema]);
+export let faqSchema = faqPageSchema(faqs);
+
+/** Recompute values derived from editable content. Called after overrides are applied. */
+export function rebuildSeo() {
+  homeHeading = homeCopy.heroHeading;
+  homeTitle = `${homeHeading} | ECFS`;
+  homeDesc = homeCopy.metaDescription;
+  faqSchema = faqPageSchema(faqs);
+}
+export const homeSchema = schemaScript([organization, business, regionalBusiness, breadcrumbs()]);

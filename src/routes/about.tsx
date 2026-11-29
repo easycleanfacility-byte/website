@@ -1,11 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { HiringBand, KeyFacts, MissionVision, WhoWeAre } from "@/ecfs/About";
 import { Footer, Header } from "@/ecfs/Chrome";
 import { photos } from "@/ecfs/imagery";
-import { AssessmentBand, AssessmentLink, DetailList, PhotoMasthead } from "@/ecfs/PageVisuals";
+import { AssessmentBand, AssessmentLink, PhotoMasthead } from "@/ecfs/PageVisuals";
 import { aboutPage } from "@/ecfs/pages";
-import { ManagingDirector, Process, Proof } from "@/ecfs/Sections";
-import { VideoShowcase } from "@/ecfs/Media";
+import { ManagingDirector, Process, TrackRecord } from "@/ecfs/Sections";
 import { breadcrumbs, headMeta, managingDirectorSchema, schemaScript } from "@/ecfs/seo";
 
 export const Route = createFileRoute("/about")({
@@ -29,19 +28,13 @@ function About() {
         >
           <AssessmentLink tone="light" />
         </PhotoMasthead>
-        {aboutPage.lines && <DetailList title="Our company" lines={aboutPage.lines} />}
+        <WhoWeAre />
+        <MissionVision />
+        <TrackRecord />
+        <KeyFacts />
         <ManagingDirector />
-        <Proof />
         <Process />
-        <VideoShowcase />
-        <div className="site-wrap flex flex-wrap gap-3 pb-6">
-          <Link to="/services" className="btn-pill btn-outline">
-            Explore our services <ArrowUpRight size={16} aria-hidden="true" />
-          </Link>
-          <Link to="/$page" params={{ page: "careers" }} className="btn-pill btn-outline">
-            Careers at ECFS <ArrowUpRight size={16} aria-hidden="true" />
-          </Link>
-        </div>
+        <HiringBand />
         <AssessmentBand />
       </main>
       <Footer />
