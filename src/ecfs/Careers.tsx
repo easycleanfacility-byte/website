@@ -74,8 +74,8 @@ function Intro() {
           </div>
         </div>
         <img
-          src={photos.cleaning.url}
-          alt={photos.cleaning.alt}
+          src={photos.training.url}
+          alt={photos.training.alt}
           width={826}
           height={620}
           loading="lazy"

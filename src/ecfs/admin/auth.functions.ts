@@ -101,3 +101,24 @@ export const changeOwnPassword = createServerFn({ method: "POST" })
       return { ok: false as const, error: error instanceof Error ? error.message : String(error) };
     }
   });
+
+/** Email notification setup, without the password. */
+export const getEmailSettingsFn = createServerFn({ method: "GET" })
+  .middleware([requireAdmin])
+  .handler(async () => {
+    const { emailSettings } = await import("@/server/notify");
+    const s = emailSettings();
+    return { enabled: s.enabled, host: s.host ?? null, from: s.from, to: s.to };
+  });
+
+export const sendTestEmailFn = createServerFn({ method: "POST" })
+  .middleware([requireAdmin])
+  .handler(async ({ context }) => {
+    const { sendTestEmail } = await import("@/server/notify");
+    try {
+      const to = await sendTestEmail(context.admin.email);
+      return { ok: true as const, to };
+    } catch (error) {
+      return { ok: false as const, error: error instanceof Error ? error.message : String(error) };
+    }
+  });

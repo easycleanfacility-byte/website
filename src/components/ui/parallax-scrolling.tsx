@@ -87,14 +87,16 @@ export function ParallaxScrolling({
         />
         <div
           data-parallax-layer="title"
-          className="absolute inset-x-0 top-[6%] px-6 text-center will-change-transform"
+          // The foreground photo's open sky is on its left, so on wider screens the title
+          // sits in that left part instead of the centre.
+          className="absolute inset-x-0 top-[6%] px-6 text-center will-change-transform sm:right-auto sm:w-[44%] sm:pl-[5%] sm:text-left"
         >
           {eyebrow && (
             <p className="mb-2 font-display text-xs font-bold tracking-[0.18em] text-ink/70 uppercase sm:text-sm">
               {eyebrow}
             </p>
           )}
-          <h2 className="mx-auto max-w-[14ch] font-display text-[clamp(2.4rem,1rem+6.5vw,7.5rem)] leading-[0.92] font-extrabold tracking-[-0.045em] text-balance text-ink">
+          <h2 className="mx-auto max-w-[14ch] font-display text-[clamp(2.4rem,1rem+6.5vw,7.5rem)] leading-[0.92] sm:mx-0 sm:max-w-[9ch] sm:text-[clamp(2rem,0.4rem+3.7vw,5rem)] font-extrabold tracking-[-0.045em] text-balance text-ink">
             {title}
           </h2>
         </div>
@@ -104,8 +106,9 @@ export function ParallaxScrolling({
           loading="lazy"
           decoding="async"
           data-parallax-layer="front"
-          // Sits low in the frame, leaving open sky above it for the title to slide into.
-          className="absolute top-[37%] left-1/2 h-auto w-[150%] max-w-none -translate-x-1/2 will-change-transform sm:top-[38%] sm:w-full lg:top-[40%]"
+          // Anchored to the bottom and a little oversized, so the building always reaches the
+          // top edge while the layer drifts. On phones only the photo's left (sky) side shows.
+          className="absolute -bottom-[4%] -left-[13%] h-auto w-[250%] max-w-none will-change-transform sm:left-1/2 sm:w-[122%] sm:-translate-x-1/2 lg:w-[110%]"
         />
         <div
           aria-hidden="true"

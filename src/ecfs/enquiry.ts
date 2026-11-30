@@ -54,4 +54,6 @@ export type Enquiry = {
   message: string;
   status: EnquiryStatus;
   notes: string;
+  /** Email notification outcome; null for enquiries saved before emails existed. */
+  email_status: "sent" | "failed" | "off" | null;
 };

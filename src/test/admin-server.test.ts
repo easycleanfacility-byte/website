@@ -195,3 +195,147 @@ describe("content store", () => {
     expect(findBlogPost("draft-guide")).toBeUndefined();
   });
 });
+
+describe("enquiry email notifications", () => {
+  const enquiry = {
+    name: "Ravi <b>K.</b>",
+    phone: "+91 98765 43210",
+    email: "ravi@example.com",
+    service: "Housekeeping\r\nBcc: attacker@example.com",
+    city: "Surat",
+    message: "Need daily cleaning\nfor 2 floors.",
+  };
+
+  it("builds a safe message: escaped HTML and single-line subject", async () => {
+    const { enquiryEmail } = await import("@/server/notify");
+    const mail = enquiryEmail(enquiry);
+    expect(mail.subject).not.toMatch(/[\r\n]/);
+    expect(mail.subject).toMatch(/^New enquiry: Ravi <b>K\.<\/b> – Housekeeping Bcc/);
+    expect(mail.html).toContain("Ravi &#60;b&#62;K.&#60;/b&#62;");
+    expect(mail.html).not.toContain("<b>K.</b>");
+    expect(mail.text).toContain("Phone: +91 98765 43210");
+    expect(mail.text).toContain("/admin/enquiries");
+  });
+
+  it("sends to the ECFS inbox with reply-to the customer, and records the outcome", async () => {
+    const nodemailer = (await import("nodemailer")).default;
+    const { notifyNewEnquiry, setTestTransport } = await import("@/server/notify");
+    const sent: { envelope: { to: string[] }; message: string }[] = [];
+    const transport = nodemailer.createTransport({ jsonTransport: true });
+    const original = transport.sendMail.bind(transport);
+    transport.sendMail = (async (mail: Parameters<typeof original>[0]) => {
+      const info = await original(mail);
+      sent.push(info as unknown as (typeof sent)[number]);
+      return info;
+    }) as typeof transport.sendMail;
+    setTestTransport(transport);
+    try {
+      const id = saveEnquiry(enquiry, null);
+      expect(await notifyNewEnquiry(id, enquiry)).toBe("sent");
+      const message = JSON.parse(sent[0]!.message) as {
+        to: { address: string }[];
+        replyTo: { address: string }[];
+      };
+      expect(message.to[0]?.address).toBe("info@easycleanfacility.in");
+      expect(message.replyTo[0]?.address).toBe("ravi@example.com");
+      expect(listEnquiries().find((e) => e.id === id)?.email_status).toBe("sent");
+    } finally {
+      setTestTransport(null);
+    }
+  });
+
+  it("records 'off' when email isn't configured, without throwing", async () => {
+    const { notifyNewEnquiry } = await import("@/server/notify");
+    const saved = process.env["SMTP_HOST"];
+    process.env["SMTP_HOST"] = "";
+    try {
+      const id = saveEnquiry({ ...enquiry, email: "" }, null);
+      expect(await notifyNewEnquiry(id, { ...enquiry, email: "" })).toBe("off");
+      expect(listEnquiries().find((e) => e.id === id)?.email_status).toBe("off");
+    } finally {
+      if (saved === undefined) delete process.env["SMTP_HOST"];
+      else process.env["SMTP_HOST"] = saved;
+    }
+  });
+});
+
+describe("site media (On the website)", () => {
+  it("lists every image and video slot with where it is used", async () => {
+    const { listSiteMedia } = await import("@/server/site-media");
+    const slots = listSiteMedia();
+    const groups = new Set(slots.map((s) => s.group));
+    expect(groups).toEqual(new Set(["Site photos", "Videos", "Client logos"]));
+    const hero = slots.find((s) => s.id === "images.hero")!;
+    expect(hero.usedOn.map((u) => u.label)).toContain(
+      "Home page hero (shown until the video plays)",
+    );
+    const office = slots.find((s) => s.id === "images.office")!;
+    expect(office.usedOn.some((u) => u.label.startsWith("Blog:"))).toBe(true);
+    expect(slots.filter((s) => s.group === "Videos")).toHaveLength(9);
+    expect(slots.find((s) => s.id === "images.siteLogo")?.url).toBe("/ecfs-logo.webp");
+  });
+
+  it("replaces and restores one slot, and checks the file type", async () => {
+    const { listSiteMedia, replaceSiteMedia, restoreSiteMedia } =
+      await import("@/server/site-media");
+    const { photos, parallaxLayers } = await import("@/ecfs/imagery");
+    const { clips } = await import("@/ecfs/videos");
+    const { clientLogos } = await import("@/ecfs/testimonials.ts");
+    const original = photos.office.url;
+    const target = {
+      type: "doc" as const,
+      key: "images",
+      urlPath: ["office", "url"],
+      altPath: ["office", "alt"],
+    };
+
+    replaceSiteMedia(target, "/uploads/0123456789abcdef.webp", "Our Ahmedabad office", "test");
+    expect(photos.office).toEqual({
+      url: "/uploads/0123456789abcdef.webp",
+      alt: "Our Ahmedabad office",
+    });
+    expect(listSiteMedia().find((s) => s.id === "images.office")?.edited).toBe(true);
+    restoreSiteMedia(target, "test");
+    expect(photos.office.url).toBe(original);
+
+    const video = { type: "doc" as const, key: "videos", urlPath: ["floor", "src"] };
+    expect(() =>
+      replaceSiteMedia(video, "/uploads/0123456789abcdef.webp", undefined, "test"),
+    ).toThrow(/video/);
+    replaceSiteMedia(video, "/uploads/0123456789abcdef.mp4", undefined, "test");
+    expect(clips.floor.src).toBe("/uploads/0123456789abcdef.mp4");
+    restoreSiteMedia(video, "test");
+
+    replaceSiteMedia(
+      { type: "doc", key: "images", urlPath: ["parallaxSky", "url"] },
+      "/uploads/0123456789abcdef.png",
+      undefined,
+      "test",
+    );
+    expect(parallaxLayers.sky).toBe("/uploads/0123456789abcdef.png");
+    restoreSiteMedia({ type: "doc", key: "images", urlPath: ["parallaxSky", "url"] }, "test");
+
+    const logo = { type: "doc" as const, key: "logos", urlPath: [0, "image"], altPath: [0, "alt"] };
+    replaceSiteMedia(logo, "/uploads/0123456789abcdef.png", "Logo", "test");
+    expect(clientLogos[0]).toMatchObject({ image: "/uploads/0123456789abcdef.png", alt: "Logo" });
+    restoreSiteMedia(logo, "test");
+    expect(clientLogos[0]?.image).toBeUndefined();
+
+    expect(() =>
+      replaceSiteMedia(
+        { type: "doc", key: "images", urlPath: ["__proto__", "url"] },
+        "/x.png",
+        undefined,
+        "test",
+      ),
+    ).toThrow(/Invalid field/);
+    expect(() =>
+      replaceSiteMedia(
+        { type: "doc", key: "images", urlPath: ["office", "nope"] },
+        "/x.png",
+        undefined,
+        "test",
+      ),
+    ).toThrow(/Invalid field/);
+  });
+});

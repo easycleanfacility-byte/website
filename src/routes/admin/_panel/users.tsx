@@ -5,8 +5,10 @@ import { Trash2 } from "lucide-react";
 import {
   addAdminUser,
   changeOwnPassword,
+  getEmailSettingsFn,
   listAdminUsers,
   removeAdminUser,
+  sendTestEmailFn,
 } from "@/ecfs/admin/auth.functions";
 import { PageHeader, Panel, errorText, formatDate, unwrap } from "@/ecfs/admin/ui";
 import { Button } from "@/components/ui/button";
@@ -14,13 +16,27 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/admin/_panel/users")({
-  head: () => ({ meta: [{ title: "Admins | ECFS admin" }] }),
-  loader: () => listAdminUsers(),
+  head: () => ({ meta: [{ title: "Admins & email | ECFS admin" }] }),
+  loader: async () => ({ ...(await listAdminUsers()), email: await getEmailSettingsFn() }),
   component: AdminUsers,
 });
 
 function AdminUsers() {
-  const { users, me } = Route.useLoaderData();
+  const { users, me, email } = Route.useLoaderData();
+  const [testing, setTesting] = useState(false);
+
+  async function sendTest() {
+    setTesting(true);
+    try {
+      const result = await sendTestEmailFn();
+      if (!result.ok) throw new Error(result.error);
+      toast.success(`Test email sent to ${result.to.join(", ")}. Check the inbox (and spam).`);
+    } catch (error) {
+      toast.error(errorText(error));
+    } finally {
+      setTesting(false);
+    }
+  }
   const router = useRouter();
 
   async function add(event: FormEvent<HTMLFormElement>) {
@@ -75,7 +91,10 @@ function AdminUsers() {
 
   return (
     <>
-      <PageHeader title="Admins" description="People who can sign in to this panel." />
+      <PageHeader
+        title="Admins & email"
+        description="People who can sign in to this panel, and where enquiry emails go."
+      />
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel>
           <h2 className="mb-3 font-semibold">Admin accounts</h2>
@@ -106,6 +125,25 @@ function AdminUsers() {
           </ul>
         </Panel>
         <div className="space-y-6">
+          <Panel>
+            <h2 className="mb-1 font-semibold">Enquiry email notifications</h2>
+            {email.enabled ? (
+              <>
+                <p className="text-sm text-muted-foreground">
+                  Each new enquiry is emailed to <strong>{email.to.join(", ")}</strong> from{" "}
+                  {email.from} (via {email.host}).
+                </p>
+                <Button className="mt-3" variant="outline" onClick={sendTest} disabled={testing}>
+                  {testing ? "Sending…" : "Send test email"}
+                </Button>
+              </>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Not set up yet: enquiries are saved here but not emailed. Add the SMTP settings from{" "}
+                <code>.env.example</code> to <code>.env</code> and restart the site.
+              </p>
+            )}
+          </Panel>
           <Panel>
             <h2 className="mb-3 font-semibold">Add an admin</h2>
             <form onSubmit={add} className="space-y-3">

@@ -18,10 +18,10 @@ export function Hero() {
       >
         <div className="absolute inset-0 -z-20 overflow-hidden">
           <img
-            src={photos.atrium.url}
-            alt={photos.atrium.alt}
-            width={1673}
-            height={940}
+            src={photos.hero.url}
+            alt={photos.hero.alt}
+            width={1920}
+            height={1084}
             fetchPriority="high"
             data-parallax="0.12"
             className="hero-media size-full object-cover"

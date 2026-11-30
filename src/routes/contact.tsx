@@ -23,7 +23,7 @@ function ContactPage() {
           title={page.headline}
           description={page.description}
           label={page.name}
-          image={photos.supervision}
+          image={photos.crew}
         />
         <Contact />
       </main>

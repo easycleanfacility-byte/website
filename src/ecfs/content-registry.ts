@@ -24,14 +24,22 @@ import {
   trust,
 } from "./content";
 import { iconFromName, iconNameOf, isIconName, type IconName } from "./icons";
-import { imageFor, photos, portraits, setFeaturePhoto, type FacilityImage } from "./imagery";
+import {
+  brand,
+  imageFor,
+  parallaxLayers,
+  photos,
+  portraits,
+  setFeaturePhoto,
+  type FacilityImage,
+} from "./imagery";
 import { metaDescriptions } from "./meta-descriptions";
 import { quickAnswers } from "./page-content/answers";
 import { directoryContent } from "./page-content/directories";
 import { pageContentFor, type PageContent } from "./page-content";
 import { rebuildDetails } from "./pages";
 import { rebuildSeo } from "./seo";
-import { testimonials } from "./testimonials.ts";
+import { clientLogos, testimonials } from "./testimonials.ts";
 import { clips } from "./videos";
 
 // ---------------------------------------------------------------- documents
@@ -223,6 +231,29 @@ export const contentDocs: ContentDoc[] = [
       ),
   },
   {
+    key: "logos",
+    group: "Home page",
+    label: "Client logos",
+    path: "/",
+    read: () =>
+      clientLogos.map((l) => ({
+        name: l.name,
+        image: l.image ?? "",
+        alt: l.alt ?? "",
+        mono: !!l.mono,
+      })),
+    write: (v: { name: string; image: string; alt: string; mono: boolean }[]) =>
+      replaceAll(
+        clientLogos,
+        v.map((l) => ({
+          name: l.name,
+          ...(l.image ? { image: l.image } : {}),
+          ...(l.alt ? { alt: l.alt } : {}),
+          ...(l.mono ? { mono: true } : {}),
+        })),
+      ),
+  },
+  {
     key: "images",
     group: "Site-wide",
     label: "Site photos",
@@ -230,6 +261,9 @@ export const contentDocs: ContentDoc[] = [
     read: () => ({
       ...Object.fromEntries(Object.entries(photos).map(([k, img]) => [k, image(img)])),
       managingDirector: image(portraits.managingDirector),
+      siteLogo: image(brand.logo),
+      parallaxSky: { url: parallaxLayers.sky, alt: "" },
+      parallaxBuilding: image(parallaxLayers.building),
     }),
     write: (v: Record<string, Image>) => {
       for (const [k, img] of Object.entries(photos)) {
@@ -237,6 +271,9 @@ export const contentDocs: ContentDoc[] = [
         if (next) Object.assign(img, next);
       }
       if (v["managingDirector"]) Object.assign(portraits.managingDirector, v["managingDirector"]);
+      if (v["siteLogo"]) Object.assign(brand.logo, v["siteLogo"]);
+      if (v["parallaxSky"]) parallaxLayers.sky = v["parallaxSky"].url;
+      if (v["parallaxBuilding"]) Object.assign(parallaxLayers.building, v["parallaxBuilding"]);
     },
   },
   {
@@ -423,7 +460,7 @@ function conforms(base: unknown, value: unknown, path: string, fixed: Set<string
     if (typeof value !== "string") return `${where} must be text.`;
     if (value.length > MAX_TEXT) return `${where} is too long.`;
     if (/(^|\.)icon$/.test(path) && !isIconName(value)) return `${where} is not a known icon.`;
-    if (/(^|\.)(url|src)$/.test(path) && value && !/^(\/(?!\/)|https:\/\/)/.test(value)) {
+    if (/(^|\.)(url|src|image)$/.test(path) && value && !/^(\/(?!\/)|https:\/\/)/.test(value)) {
       return `${where} must be a site path or an https:// address.`;
     }
     return null;

@@ -31,8 +31,8 @@ export function WhoWeAre() {
       <div className="site-wrap grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
         <div className="reveal relative" data-reveal="left">
           <img
-            src={photos.cleaning.url}
-            alt={photos.cleaning.alt}
+            src={photos.crew.url}
+            alt={photos.crew.alt}
             width={826}
             height={620}
             loading="lazy"

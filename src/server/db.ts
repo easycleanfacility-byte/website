@@ -4,6 +4,7 @@
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import "./env.ts";
 
 export function dataDir() {
   return resolve(process.env["DATA_DIR"]?.trim() || "data");
@@ -59,6 +60,8 @@ const migrations: string[] = [
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
   `,
+  // 2: outcome of the email notification for each enquiry ('sent', 'failed' or 'off').
+  `ALTER TABLE enquiries ADD COLUMN email_status TEXT;`,
 ];
 
 export function migrate(db: DatabaseSync) {

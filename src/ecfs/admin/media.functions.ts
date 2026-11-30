@@ -2,7 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireAdmin } from "./middleware";
 
-export type { MediaItem, MediaKind } from "./media-types";
+import type { SiteMediaTarget } from "./media-types";
+export type { MediaItem, MediaKind, SiteMediaSlot } from "./media-types";
 
 export const listMediaFn = createServerFn({ method: "GET" })
   .middleware([requireAdmin])
@@ -36,5 +37,61 @@ export const deleteMediaFn = createServerFn({ method: "POST" })
     } catch (error) {
       if (error instanceof UploadError) return { ok: false as const, error: error.message };
       throw error;
+    }
+  });
+
+const pathPart = z.union([z.string().max(100), z.number().int().min(0).max(1000)]);
+const targetInput = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("doc"),
+    key: z.string().min(1).max(200),
+    urlPath: z.array(pathPart).min(1).max(6),
+    altPath: z.array(pathPart).min(1).max(6).optional(),
+  }),
+  z.object({ type: z.literal("blog"), slug: z.string().min(1).max(100) }),
+]);
+
+export const listSiteMediaFn = createServerFn({ method: "GET" })
+  .middleware([requireAdmin])
+  .handler(async () => {
+    const { listSiteMedia } = await import("@/server/site-media");
+    return listSiteMedia();
+  });
+
+export const replaceSiteMediaFn = createServerFn({ method: "POST" })
+  .middleware([requireAdmin])
+  .validator((input: unknown) =>
+    z
+      .object({
+        target: targetInput,
+        url: z
+          .string()
+          .trim()
+          .max(500)
+          .regex(/^(|\/(?!\/).*|https:\/\/.*)$/, "Use an uploaded file."),
+        alt: z.string().max(300).optional(),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { replaceSiteMedia } = await import("@/server/site-media");
+    try {
+      replaceSiteMedia(data.target as SiteMediaTarget, data.url, data.alt, context.admin.email);
+      return { ok: true as const };
+    } catch (error) {
+      return { ok: false as const, error: error instanceof Error ? error.message : String(error) };
+    }
+  });
+
+export const restoreSiteMediaFn = createServerFn({ method: "POST" })
+  .middleware([requireAdmin])
+  .validator((input: unknown) => z.object({ target: targetInput }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { restoreSiteMedia } = await import("@/server/site-media");
+    try {
+      restoreSiteMedia(data.target as SiteMediaTarget, context.admin.email);
+      return { ok: true as const };
+    } catch (error) {
+      return { ok: false as const, error: error instanceof Error ? error.message : String(error) };
     }
   });

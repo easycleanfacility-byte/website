@@ -248,6 +248,16 @@ function EnquiryDetail({
         <dd>{enquiry.service}</dd>
         <dt className="text-muted-foreground">City</dt>
         <dd>{enquiry.city}</dd>
+        <dt className="text-muted-foreground">Email alert</dt>
+        <dd>
+          {enquiry.email_status === "sent"
+            ? "Sent to the ECFS inbox"
+            : enquiry.email_status === "failed"
+              ? "Failed to send (check the email settings on the Admins page)"
+              : enquiry.email_status === "off"
+                ? "Not sent: email isn't set up"
+                : "—"}
+        </dd>
         <dt className="text-muted-foreground">Message</dt>
         <dd className="whitespace-pre-wrap">{enquiry.message || "—"}</dd>
       </dl>

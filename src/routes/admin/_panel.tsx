@@ -28,7 +28,7 @@ const nav = [
   { to: "/admin/blog", label: "Blog", icon: Newspaper },
   { to: "/admin/pages", label: "Page content", icon: FileText },
   { to: "/admin/media", label: "Images & videos", icon: ImageIcon },
-  { to: "/admin/users", label: "Admins", icon: Users },
+  { to: "/admin/users", label: "Admins & email", icon: Users },
 ] as const;
 
 function AdminLayout() {

@@ -2,7 +2,13 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Copy, Trash2, Upload } from "lucide-react";
-import { deleteMediaFn, listMediaFn, updateMediaAltFn } from "@/ecfs/admin/media.functions";
+import {
+  deleteMediaFn,
+  listMediaFn,
+  listSiteMediaFn,
+  updateMediaAltFn,
+} from "@/ecfs/admin/media.functions";
+import { SiteMedia } from "@/ecfs/admin/SiteMedia";
 import type { MediaItem } from "@/ecfs/admin/media-types";
 import { MediaThumb } from "@/ecfs/admin/MediaPicker";
 import { PageHeader, errorText, formatDate } from "@/ecfs/admin/ui";
@@ -12,12 +18,19 @@ import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/admin/_panel/media")({
   head: () => ({ meta: [{ title: "Images & videos | ECFS admin" }] }),
-  loader: () => listMediaFn({ data: {} }),
+  validateSearch: (search: Record<string, unknown>): { tab?: "uploads" | undefined } =>
+    search["tab"] === "uploads" ? { tab: "uploads" } : {},
+  loader: async () => {
+    const [items, slots] = await Promise.all([listMediaFn({ data: {} }), listSiteMediaFn()]);
+    return { items, slots };
+  },
   component: MediaLibrary,
 });
 
 function MediaLibrary() {
-  const items = Route.useLoaderData();
+  const { items, slots } = Route.useLoaderData();
+  const { tab } = Route.useSearch();
+  const navigate = Route.useNavigate();
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [uploads, setUploads] = useState<{ name: string; progress: number }[]>([]);
@@ -46,7 +59,7 @@ function MediaLibrary() {
     <>
       <PageHeader
         title="Images & videos"
-        description="Upload files here, then choose them in the blog and page editors. Images: JPG, PNG or WebP up to 8 MB. Videos: MP4 or WebM up to 150 MB."
+        description="Every image and video on the website, and your uploads. Images: JPG, PNG or WebP up to 8 MB. Videos: MP4 or WebM up to 150 MB."
         actions={
           <>
             <input
@@ -82,28 +95,51 @@ function MediaLibrary() {
           ))}
         </ul>
       )}
-      <div className="mb-4 flex gap-1 rounded-lg border bg-card p-1 w-fit">
-        {(["all", "image", "video"] as const).map((f) => (
+      <div className="mb-6 flex w-fit gap-1 rounded-lg border bg-card p-1">
+        {(
+          [
+            [undefined, `On the website (${slots.length})`],
+            ["uploads", `Uploads (${items.length})`],
+          ] as const
+        ).map(([value, label]) => (
           <button
-            key={f}
+            key={label}
             type="button"
-            onClick={() => setFilter(f)}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium ${filter === f ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}
+            onClick={() => void navigate({ search: value ? { tab: value } : {} })}
+            className={`rounded-md px-3 py-1.5 text-sm font-medium ${tab === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}
           >
-            {f === "all" ? "All" : f === "image" ? "Images" : "Videos"}
+            {label}
           </button>
         ))}
       </div>
-      {shown.length === 0 ? (
-        <div className="rounded-xl border bg-card p-10 text-center text-muted-foreground">
-          No files yet. Upload images and videos to use them on the website.
-        </div>
+      {tab !== "uploads" ? (
+        <SiteMedia slots={slots} onChanged={() => void router.invalidate()} />
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {shown.map((item) => (
-            <MediaCard key={item.id} item={item} onChanged={() => router.invalidate()} />
-          ))}
-        </ul>
+        <>
+          <div className="mb-4 flex gap-1 rounded-lg border bg-card p-1 w-fit">
+            {(["all", "image", "video"] as const).map((f) => (
+              <button
+                key={f}
+                type="button"
+                onClick={() => setFilter(f)}
+                className={`rounded-md px-3 py-1.5 text-sm font-medium ${filter === f ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}
+              >
+                {f === "all" ? "All" : f === "image" ? "Images" : "Videos"}
+              </button>
+            ))}
+          </div>
+          {shown.length === 0 ? (
+            <div className="rounded-xl border bg-card p-10 text-center text-muted-foreground">
+              No files yet. Upload images and videos to use them on the website.
+            </div>
+          ) : (
+            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {shown.map((item) => (
+                <MediaCard key={item.id} item={item} onChanged={() => router.invalidate()} />
+              ))}
+            </ul>
+          )}
+        </>
       )}
     </>
   );

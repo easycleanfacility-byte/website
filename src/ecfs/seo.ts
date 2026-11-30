@@ -3,13 +3,13 @@ import { photos, type FacilityImage } from "./imagery";
 import { certifications, reportedFigures } from "./proof";
 
 type ShareImage = FacilityImage & { width?: number; height?: number };
-// Default link-preview image for social shares (closest stock photo to the 1.91:1 card shape).
+// Default link-preview image for social shares (a wide shot close to the 1.91:1 card shape).
 // Read at call time so a replacement uploaded in the admin panel is used; the pixel size
 // is only known for the original photo.
 const originalShareUrl = photos.atrium.url;
 const shareImage = (): ShareImage =>
   photos.atrium.url === originalShareUrl
-    ? { ...photos.atrium, width: 1673, height: 940 }
+    ? { ...photos.atrium, width: 1672, height: 941 }
     : { ...photos.atrium };
 
 // Live bindings: rebuildSeo() reassigns these after admin edits (see content-registry.ts).
@@ -17,13 +17,12 @@ export let homeHeading = homeCopy.heroHeading;
 export let homeTitle = `${homeHeading} | ECFS`;
 export let homeDesc = homeCopy.metaDescription;
 export const coverageArea = { "@type": "Country", name: company.coverage.country };
-/** Default public address, used until a custom domain is configured. */
-export const defaultSiteOrigin = "https://ecfs-living-facility-recreation.lovable.app";
+/** The company's public web address, used unless VITE_SITE_URL overrides it. */
+export const defaultSiteOrigin = "https://www.easycleanfacility.in";
 /**
  * The site's official address for canonical links, the sitemap, robots.txt,
- * llms.txt and structured data. To move to a custom domain, set VITE_SITE_URL
- * (e.g. https://www.easycleanfacility.in) in the build environment; nothing
- * else needs to change.
+ * llms.txt and structured data. To serve the site from another address, set
+ * VITE_SITE_URL in the build environment; nothing else needs to change.
  */
 export const siteOrigin = normalizeOrigin(import.meta.env.VITE_SITE_URL) ?? defaultSiteOrigin;
 

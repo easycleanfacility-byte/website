@@ -5,7 +5,8 @@ import { getDb } from "./db.ts";
 /** At most 5 enquiries per IP address per 10 minutes. */
 export const enquiryLimiter = createRateLimiter(5, 10 * 60 * 1000);
 
-const columns = "id, created_at, name, phone, email, service, city, message, status, notes";
+const columns =
+  "id, created_at, name, phone, email, service, city, message, status, notes, email_status";
 
 export function saveEnquiry(input: Omit<EnquiryInput, "website">, ip: string | null) {
   const result = getDb()

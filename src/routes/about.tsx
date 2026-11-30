@@ -24,7 +24,7 @@ function About() {
           title={aboutPage.name}
           description={aboutPage.text}
           label="About"
-          image={photos.supervision}
+          image={photos.team}
         >
           <AssessmentLink tone="light" />
         </PhotoMasthead>

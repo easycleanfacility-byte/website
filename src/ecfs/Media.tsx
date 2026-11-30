@@ -76,8 +76,6 @@ export function SmartVideo({
   );
 }
 
-const placeholderNote = import.meta.env.DEV;
-
 function VideoCard({
   clip,
   big = false,
@@ -109,11 +107,6 @@ function VideoCard({
         />
         <Play size={big ? 28 : 20} className="relative ml-1 fill-current" aria-hidden="true" />
       </span>
-      {placeholderNote && (
-        <span className="absolute top-4 right-4 rounded-full bg-amber-400 px-2.5 py-1 text-[.65rem] font-bold text-ink">
-          Placeholder clip
-        </span>
-      )}
       <span className="mb-2 w-fit rounded-full bg-aqua px-3 py-1 text-[.7rem] font-bold">
         {clip.label}
       </span>
@@ -149,16 +142,16 @@ export function VideoShowcase({
             <Play size={16} className="fill-current" aria-hidden="true" /> Watch the showreel
           </button>
         </div>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2 lg:gap-5">
-          <VideoCard
-            clip={showreel[0]!}
-            big
-            onOpen={() => open(0)}
-            className="md:col-span-2 lg:row-span-2 lg:min-h-[32rem]"
-          />
-          <VideoCard clip={showreel[1]!} onOpen={() => open(1)} className="lg:col-span-2" />
-          <VideoCard clip={showreel[2]!} onOpen={() => open(2)} />
-          <VideoCard clip={showreel[3]!} onOpen={() => open(3)} />
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+          {showreel.map((clip, i) => (
+            <VideoCard
+              key={clip.src}
+              clip={clip}
+              big={i === 0}
+              onOpen={() => open(i)}
+              className={i === 0 ? "md:col-span-2 lg:row-span-2 lg:min-h-[32rem]" : ""}
+            />
+          ))}
         </div>
       </div>
       {element}

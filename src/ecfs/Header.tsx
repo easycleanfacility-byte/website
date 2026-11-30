@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, ChevronDown, Mail, MapPin, Menu, Phone, X } from "lucide-react";
 import { areas, company, industries, secondary, services } from "./content";
+import { brand } from "./imagery";
 
 export function Brand({ onDark = false }: { onDark?: boolean }) {
   return (
@@ -13,8 +14,8 @@ export function Brand({ onDark = false }: { onDark?: boolean }) {
       <img
         width={1287}
         height={507}
-        src="/ecfs-logo.webp"
-        alt="ECFS – Easy Clean Facility Services"
+        src={brand.logo.url}
+        alt={brand.logo.alt}
         className={onDark ? "h-16 w-auto" : "h-11 w-auto sm:h-12"}
       />
     </Link>

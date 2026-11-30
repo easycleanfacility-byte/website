@@ -45,6 +45,10 @@ const labels: Record<string, string> = {
   heroVideoButton: "Hero video button",
   logosLine: "Client logos line",
   managingDirector: "Managing Director portrait",
+  siteLogo: "Site logo (header)",
+  parallaxSky: "Parallax band: sky background",
+  parallaxBuilding: "Parallax band: building (transparent PNG/WebP)",
+  mono: "White logo: show it as a dark silhouette",
 };
 
 const humanize = (key: string) =>
@@ -119,6 +123,12 @@ function Field({
     if (name === "src") {
       return <MediaField kind="video" label={humanize(name)} url={value} onChange={onChange} />;
     }
+    if (name === "image") {
+      // A list item's own image (e.g. a client logo); empty means "no image".
+      return (
+        <MediaField kind="image" label="Logo image" url={value} onChange={onChange} clearable />
+      );
+    }
     const long = isLong(name, typeof sample === "string" ? sample : value);
     return (
       <div className="space-y-1.5">
@@ -134,6 +144,15 @@ function Field({
           <Input id={id} value={value} onChange={(e) => onChange(e.target.value)} />
         )}
       </div>
+    );
+  }
+
+  if (typeof value === "boolean") {
+    return (
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />
+        {humanize(name)}
+      </label>
     );
   }
 
@@ -370,11 +389,13 @@ function MediaField({
   label,
   url,
   onChange,
+  clearable = false,
 }: {
   kind: MediaKind;
   label: string;
   url: string;
   onChange: (url: string, alt?: string) => void;
+  clearable?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -400,6 +421,11 @@ function MediaField({
         <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
           {url ? "Replace" : "Choose"}
         </Button>
+        {clearable && url && (
+          <Button variant="ghost" size="sm" onClick={() => onChange("")}>
+            Remove
+          </Button>
+        )}
       </div>
       <MediaPicker
         kind={kind}
