@@ -1,6 +1,7 @@
 // Create (or reset the password of) an admin account for /admin.
 //   npm run admin:create -- you@company.in
-// Prompts for the password. Uses DATA_DIR (default ./data), like the server.
+// Prompts for the password. Uses the same database as the server: the hosted (Turso) one
+// when TURSO_DATABASE_URL is set (in .env or the shell), otherwise DATA_DIR (default ./data).
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
 import {
@@ -9,7 +10,7 @@ import {
   normalizeEmail,
   setAdminPassword,
 } from "../src/server/auth.ts";
-import { getDb } from "../src/server/db.ts";
+import { closeDb, getDb } from "../src/server/db.ts";
 
 const email = process.argv[2];
 if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -32,9 +33,9 @@ if (problem) {
   process.exit(1);
 }
 
-const existing = getDb()
-  .prepare("SELECT id FROM admin_users WHERE email = ?")
-  .get(normalizeEmail(email)) as { id: number } | undefined;
+const existing = await (
+  await getDb()
+).get<{ id: number }>("SELECT id FROM admin_users WHERE email = ?", normalizeEmail(email));
 if (existing) {
   await setAdminPassword(existing.id, password);
   console.log(`Password updated for ${normalizeEmail(email)}.`);
@@ -42,3 +43,4 @@ if (existing) {
   await createAdmin(email, password);
   console.log(`Admin ${normalizeEmail(email)} created. Log in at /admin.`);
 }
+await closeDb();

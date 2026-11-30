@@ -12,7 +12,7 @@ export const listContentDocsFn = createServerFn({ method: "GET" })
   .handler(async () => {
     const { contentDocs } = await import("../content-registry");
     const { storedDocInfo } = await import("@/server/content-store");
-    const edited = new Map(storedDocInfo().map((r) => [r.key.slice(4), r]));
+    const edited = new Map((await storedDocInfo()).map((r) => [r.key.slice(4), r]));
     return contentDocs.map((doc) => ({
       key: doc.key,
       group: doc.group,
@@ -31,10 +31,10 @@ export const getContentDocFn = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const { defaultContent, findContentDoc } = await import("../content-registry");
     const { ensureContentApplied, storedDocInfo } = await import("@/server/content-store");
-    ensureContentApplied();
+    await ensureContentApplied();
     const doc = findContentDoc(data.key);
     if (!doc) throw new Error("That content doesn't exist.");
-    const stored = storedDocInfo().find((r) => r.key === `doc:${data.key}`);
+    const stored = (await storedDocInfo()).find((r) => r.key === `doc:${data.key}`);
     return {
       key: doc.key,
       group: doc.group,
@@ -57,7 +57,7 @@ export const saveContentDocFn = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { saveDoc } = await import("@/server/content-store");
     try {
-      saveDoc(data.key, JSON.parse(data.value), context.admin.email);
+      await saveDoc(data.key, JSON.parse(data.value), context.admin.email);
       return { ok: true as const };
     } catch (error) {
       return { ok: false as const, error: error instanceof Error ? error.message : String(error) };
@@ -69,7 +69,7 @@ export const resetContentDocFn = createServerFn({ method: "POST" })
   .validator((input: unknown) => keyInput.parse(input))
   .handler(async ({ data }) => {
     const { resetDoc } = await import("@/server/content-store");
-    resetDoc(data.key);
+    await resetDoc(data.key);
     return { ok: true as const };
   });
 
@@ -118,7 +118,8 @@ export const listBlogFn = createServerFn({ method: "GET" })
   .middleware([requireAdmin])
   .handler(async () => {
     const { deletedBuiltInPosts, listBlogForAdmin } = await import("@/server/content-store");
-    return { posts: listBlogForAdmin(), deleted: deletedBuiltInPosts() };
+    const [posts, deleted] = await Promise.all([listBlogForAdmin(), deletedBuiltInPosts()]);
+    return { posts, deleted };
   });
 
 export const getBlogFn = createServerFn({ method: "GET" })
@@ -127,7 +128,7 @@ export const getBlogFn = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const { getBlogEntry } = await import("@/server/content-store");
     const { isDefaultPost } = await import("../content-registry");
-    const entry = getBlogEntry(data.slug);
+    const entry = await getBlogEntry(data.slug);
     if (!entry) throw new Error("That post doesn't exist.");
     return { entry, builtIn: isDefaultPost(data.slug) };
   });
@@ -154,11 +155,11 @@ export const saveBlogFn = createServerFn({ method: "POST" })
     const { findDetail } = await import("../pages");
     const isNew = !data.previousSlug;
     const renamed = data.previousSlug && data.previousSlug !== entry.slug;
-    if ((isNew || renamed) && (store.blogSlugTaken(entry.slug) || findDetail(entry.slug))) {
+    if ((isNew || renamed) && ((await store.blogSlugTaken(entry.slug)) || findDetail(entry.slug))) {
       return { ok: false as const, error: "That address is already used. Choose another." };
     }
     try {
-      store.saveBlogEntry(entry, context.admin.email, data.previousSlug);
+      await store.saveBlogEntry(entry, context.admin.email, data.previousSlug);
       return { ok: true as const, slug: entry.slug };
     } catch (error) {
       return { ok: false as const, error: error instanceof Error ? error.message : String(error) };
@@ -170,7 +171,7 @@ export const deleteBlogFn = createServerFn({ method: "POST" })
   .validator((input: unknown) => z.object({ slug: z.string().max(100) }).parse(input))
   .handler(async ({ data, context }) => {
     const { deleteBlogEntry } = await import("@/server/content-store");
-    deleteBlogEntry(data.slug, context.admin.email);
+    await deleteBlogEntry(data.slug, context.admin.email);
     return { ok: true as const };
   });
 
@@ -180,7 +181,7 @@ export const restoreBlogFn = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { restoreBlogEntry } = await import("@/server/content-store");
     try {
-      restoreBlogEntry(data.slug);
+      await restoreBlogEntry(data.slug);
       return { ok: true as const };
     } catch (error) {
       return { ok: false as const, error: error instanceof Error ? error.message : String(error) };

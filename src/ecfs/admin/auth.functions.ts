@@ -5,7 +5,7 @@ import { requireAdmin } from "./middleware";
 /** The logged-in admin, or null. Used by the admin layout's beforeLoad. */
 export const getAdmin = createServerFn({ method: "GET" }).handler(async () => {
   const { currentAdmin } = await import("@/server/session");
-  return currentAdmin();
+  return await currentAdmin();
 });
 
 const loginInput = z.object({
@@ -28,13 +28,13 @@ export const login = createServerFn({ method: "POST" })
       return { ok: false as const, error: "Email or password is incorrect." };
     }
     loginLimiter.reset(ip);
-    startSession(user.id);
+    await startSession(user.id);
     return { ok: true as const };
   });
 
 export const logout = createServerFn({ method: "POST" }).handler(async () => {
   const { endSession } = await import("@/server/session");
-  endSession();
+  await endSession();
   return { ok: true };
 });
 
@@ -42,7 +42,7 @@ export const listAdminUsers = createServerFn({ method: "GET" })
   .middleware([requireAdmin])
   .handler(async ({ context }) => {
     const { listAdmins } = await import("@/server/auth");
-    return { users: listAdmins(), me: context.admin.id };
+    return { users: await listAdmins(), me: context.admin.id };
   });
 
 export const addAdminUser = createServerFn({ method: "POST" })
@@ -75,7 +75,7 @@ export const removeAdminUser = createServerFn({ method: "POST" })
     }
     const { deleteAdmin } = await import("@/server/auth");
     try {
-      deleteAdmin(data.id);
+      await deleteAdmin(data.id);
       return { ok: true as const };
     } catch (error) {
       return { ok: false as const, error: error instanceof Error ? error.message : String(error) };
@@ -95,7 +95,7 @@ export const changeOwnPassword = createServerFn({ method: "POST" })
     }
     try {
       await setAdminPassword(context.admin.id, data.next);
-      startSession(context.admin.id);
+      await startSession(context.admin.id);
       return { ok: true as const };
     } catch (error) {
       return { ok: false as const, error: error instanceof Error ? error.message : String(error) };

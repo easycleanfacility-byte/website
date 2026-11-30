@@ -14,10 +14,12 @@ export const submitEnquiry = createServerFn({ method: "POST" })
     if (enquiryLimiter.blocked(ip)) return { saved: false, reason: "rate" as const };
     enquiryLimiter.hit(ip);
     try {
-      const id = saveEnquiry(fields, ip);
-      // Email ECFS in the background: the visitor doesn't wait for the mail server,
-      // and a mail problem never loses the enquiry (it's already saved and in /admin).
-      void import("@/server/notify").then(({ notifyNewEnquiry }) => notifyNewEnquiry(id, fields));
+      const id = await saveEnquiry(fields, ip);
+      // Email ECFS before replying: hosted server instances can be paused as soon as the
+      // response is sent, which would cut off a background send. A mail problem never loses
+      // the enquiry (it's already saved and in /admin), and notifyNewEnquiry never throws.
+      const { notifyNewEnquiry } = await import("@/server/notify");
+      await notifyNewEnquiry(id, fields);
       return { saved: true };
     } catch (error) {
       console.error("Enquiry could not be saved", error);

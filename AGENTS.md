@@ -1,11 +1,15 @@
 > [!IMPORTANT]
-> This project no longer uses Lovable or Supabase. It runs as a Node server
-> (`npm run build && npm start`) with a local SQLite database and uploads in
+> This project no longer uses Lovable or Supabase. It deploys to Vercel, with the
+> database in Turso (libSQL, `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN`) and uploads in
+> Vercel Blob (`BLOB_READ_WRITE_TOKEN`). Without those settings (local development, or
+> `npm run build && npm start` on an own server) it uses a SQLite file and uploads in
 > `DATA_DIR` (default `./data`, git-ignored). Avoid rewriting published git
 > history (force pushing, or amending/rebasing pushed commits).
 
 - **Database.** `src/server/db.ts` holds the schema as an append-only list of
-  migrations; add a new entry, never edit a shipped one. Everything under
+  migrations; add a new entry, never edit a shipped one. All database calls are async
+  (`await getDb()`), and content writes go through `content-store.ts` so they bump
+  `content_version` (other server instances reload from it). Everything under
   `src/server/` is server-only and blocked from the browser bundle.
 - **Server functions.** Admin server functions live in `src/ecfs/admin/*.functions.ts`,
   use the `requireAdmin` middleware, and import `@/server/*` only inside handlers.

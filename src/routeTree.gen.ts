@@ -31,6 +31,7 @@ import { Route as AdminPanelIndexRouteImport } from './routes/admin/_panel/index
 import { Route as AdminPanelEnquiriesRouteImport } from './routes/admin/_panel/enquiries'
 import { Route as AdminPanelMediaRouteImport } from './routes/admin/_panel/media'
 import { Route as AdminPanelUsersRouteImport } from './routes/admin/_panel/users'
+import { Route as ApiAdminBlobUploadRouteImport } from './routes/api/admin/blob-upload'
 import { Route as ApiAdminUploadRouteImport } from './routes/api/admin/upload'
 import { Route as AdminPanelBlogIndexRouteImport } from './routes/admin/_panel/blog/index'
 import { Route as AdminPanelBlogSlugRouteImport } from './routes/admin/_panel/blog/$slug'
@@ -148,6 +149,11 @@ const AdminPanelUsersRoute = AdminPanelUsersRouteImport.update({
   path: '/users',
   getParentRoute: () => AdminPanelRoute,
 } as any)
+const ApiAdminBlobUploadRoute = ApiAdminBlobUploadRouteImport.update({
+  id: '/api/admin/blob-upload',
+  path: '/api/admin/blob-upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminUploadRoute = ApiAdminUploadRouteImport.update({
   id: '/api/admin/upload',
   path: '/api/admin/upload',
@@ -201,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/admin/enquiries': typeof AdminPanelEnquiriesRoute
   '/admin/media': typeof AdminPanelMediaRoute
   '/admin/users': typeof AdminPanelUsersRoute
+  '/api/admin/blob-upload': typeof ApiAdminBlobUploadRoute
   '/api/admin/upload': typeof ApiAdminUploadRoute
   '/admin/': typeof AdminPanelIndexRoute
   '/admin/blog/$slug': typeof AdminPanelBlogSlugRoute
@@ -230,6 +237,7 @@ export interface FileRoutesByTo {
   '/admin/enquiries': typeof AdminPanelEnquiriesRoute
   '/admin/media': typeof AdminPanelMediaRoute
   '/admin/users': typeof AdminPanelUsersRoute
+  '/api/admin/blob-upload': typeof ApiAdminBlobUploadRoute
   '/api/admin/upload': typeof ApiAdminUploadRoute
   '/admin': typeof AdminPanelIndexRoute
   '/admin/blog/$slug': typeof AdminPanelBlogSlugRoute
@@ -261,6 +269,7 @@ export interface FileRoutesById {
   '/admin/_panel/enquiries': typeof AdminPanelEnquiriesRoute
   '/admin/_panel/media': typeof AdminPanelMediaRoute
   '/admin/_panel/users': typeof AdminPanelUsersRoute
+  '/api/admin/blob-upload': typeof ApiAdminBlobUploadRoute
   '/api/admin/upload': typeof ApiAdminUploadRoute
   '/admin/_panel/': typeof AdminPanelIndexRoute
   '/admin/_panel/blog/$slug': typeof AdminPanelBlogSlugRoute
@@ -293,6 +302,7 @@ export interface FileRouteTypes {
     | '/admin/enquiries'
     | '/admin/media'
     | '/admin/users'
+    | '/api/admin/blob-upload'
     | '/api/admin/upload'
     | '/admin/'
     | '/admin/blog/$slug'
@@ -322,6 +332,7 @@ export interface FileRouteTypes {
     | '/admin/enquiries'
     | '/admin/media'
     | '/admin/users'
+    | '/api/admin/blob-upload'
     | '/api/admin/upload'
     | '/admin'
     | '/admin/blog/$slug'
@@ -352,6 +363,7 @@ export interface FileRouteTypes {
     | '/admin/_panel/enquiries'
     | '/admin/_panel/media'
     | '/admin/_panel/users'
+    | '/api/admin/blob-upload'
     | '/api/admin/upload'
     | '/admin/_panel/'
     | '/admin/_panel/blog/$slug'
@@ -380,6 +392,7 @@ export interface RootRouteChildren {
   AdminLoginRoute: typeof AdminLoginRoute
   BlogSlugRoute: typeof BlogSlugRoute
   UploadsFileRoute: typeof UploadsFileRoute
+  ApiAdminBlobUploadRoute: typeof ApiAdminBlobUploadRoute
   ApiAdminUploadRoute: typeof ApiAdminUploadRoute
 }
 
@@ -539,6 +552,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPanelUsersRouteImport
       parentRoute: typeof AdminPanelRoute
     }
+    '/api/admin/blob-upload': {
+      id: '/api/admin/blob-upload'
+      path: '/api/admin/blob-upload'
+      fullPath: '/api/admin/blob-upload'
+      preLoaderRoute: typeof ApiAdminBlobUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/upload': {
       id: '/api/admin/upload'
       path: '/api/admin/upload'
@@ -631,6 +651,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminLoginRoute: AdminLoginRoute,
   BlogSlugRoute: BlogSlugRoute,
   UploadsFileRoute: UploadsFileRoute,
+  ApiAdminBlobUploadRoute: ApiAdminBlobUploadRoute,
   ApiAdminUploadRoute: ApiAdminUploadRoute,
 }
 export const routeTree = rootRouteImport

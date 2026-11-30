@@ -1,5 +1,10 @@
 // Stored content overrides (the `content` table) and their application to the site.
 // Rows: "doc:<key>" for page/section documents, "blog:<slug>" for blog posts.
+//
+// Hosted, the site runs as several short-lived server instances, each holding its own copy of
+// the content modules. Every change bumps content_version.v in the same transaction, and each
+// instance compares that number (at most every CHECK_MS) to know when to reload.
+import type { InStatement } from "@libsql/client";
 import {
   appliedSnapshot,
   applyOverrides,
@@ -14,14 +19,26 @@ import {
 import { blogPosts } from "@/ecfs/blog";
 import { getDb } from "./db.ts";
 
+const CHECK_MS = 2000;
+
 let current: ContentSnapshot | null = null;
 let version = Date.now();
+/** content_version.v the current snapshot was loaded at, and when it was last compared. */
+let loadedAt = -1;
+let checkedAt = 0;
+let pending: Promise<void> | null = null;
 
-function load(): ContentSnapshot {
-  const rows = getDb().prepare("SELECT key, data FROM content").all() as {
-    key: string;
-    data: string;
-  }[];
+async function storedVersion() {
+  const row = await (
+    await getDb()
+  ).get<{ v: number }>("SELECT v FROM content_version WHERE id = 1");
+  return Number(row?.v ?? 0);
+}
+
+async function load(): Promise<ContentSnapshot> {
+  const db = await getDb();
+  const at = await storedVersion();
+  const rows = await db.all<{ key: string; data: string }>("SELECT key, data FROM content");
   const docs: Record<string, unknown> = {};
   const blog: Record<string, BlogOverride> = {};
   for (const row of rows) {
@@ -39,53 +56,73 @@ function load(): ContentSnapshot {
       console.warn(`Ignoring unreadable stored content "${row.key}".`);
     }
   }
+  loadedAt = at;
+  checkedAt = Date.now();
   // A fresh version on every load, so each process and browser re-applies after a change.
   return { v: ++version, docs, blog };
 }
 
-/** Make sure this process's content modules reflect the stored overrides. Cheap when unchanged. */
-export function ensureContentApplied() {
-  current ??= load();
-  if (appliedSnapshot().v !== current.v) applyOverrides(current);
+/**
+ * Make sure this instance's content modules reflect the stored overrides. Cheap when
+ * unchanged: at most one tiny query every CHECK_MS.
+ */
+export async function ensureContentApplied() {
+  if (!current || Date.now() - checkedAt >= CHECK_MS) {
+    pending ??= (async () => {
+      try {
+        if (!current || (await storedVersion()) !== loadedAt) current = await load();
+        checkedAt = Date.now();
+      } finally {
+        pending = null;
+      }
+    })();
+    await pending;
+  }
+  if (current && appliedSnapshot().v !== current.v) applyOverrides(current);
 }
 
-export function reloadContent() {
-  current = load();
+export async function reloadContent() {
+  current = await load();
   applyOverrides(current);
 }
 
-function upsert(key: string, value: unknown, by: string) {
-  getDb()
-    .prepare(
-      `INSERT INTO content (key, data, updated_at, updated_by) VALUES (?, ?, datetime('now'), ?)
+const bump: InStatement = "UPDATE content_version SET v = v + 1 WHERE id = 1";
+
+function upsert(key: string, value: unknown, by: string): InStatement {
+  return {
+    sql: `INSERT INTO content (key, data, updated_at, updated_by) VALUES (?, ?, datetime('now'), ?)
        ON CONFLICT(key) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at,
        updated_by = excluded.updated_by`,
-    )
-    .run(key, JSON.stringify(value), by);
+    args: [key, JSON.stringify(value), by],
+  };
 }
 
-function remove(key: string) {
-  getDb().prepare("DELETE FROM content WHERE key = ?").run(key);
+function remove(key: string): InStatement {
+  return { sql: "DELETE FROM content WHERE key = ?", args: [key] };
+}
+
+/** Apply content changes atomically (with the version bump), then reload this instance. */
+async function write(...steps: InStatement[]) {
+  await (await getDb()).transaction([...steps, bump]);
+  await reloadContent();
 }
 
 // ---------------------------------------------------------------- page documents
 
-export function storedDocInfo() {
-  return getDb()
-    .prepare("SELECT key, updated_at, updated_by FROM content WHERE key LIKE 'doc:%'")
-    .all() as { key: string; updated_at: string; updated_by: string | null }[];
+export async function storedDocInfo() {
+  return (await getDb()).all<{ key: string; updated_at: string; updated_by: string | null }>(
+    "SELECT key, updated_at, updated_by FROM content WHERE key LIKE 'doc:%'",
+  );
 }
 
-export function saveDoc(key: string, value: unknown, by: string) {
+export async function saveDoc(key: string, value: unknown, by: string) {
   const problem = checkDocShape(key, value);
   if (problem) throw new Error(problem);
-  upsert(`doc:${key}`, value, by);
-  reloadContent();
+  await write(upsert(`doc:${key}`, value, by));
 }
 
-export function resetDoc(key: string) {
-  remove(`doc:${key}`);
-  reloadContent();
+export async function resetDoc(key: string) {
+  await write(remove(`doc:${key}`));
 }
 
 // ---------------------------------------------------------------- blog
@@ -97,11 +134,13 @@ export type AdminBlogRow = BlogEntry & {
 };
 
 /** Every post the admin can manage: built-in posts (edited or not) plus added posts and drafts. */
-export function listBlogForAdmin(): AdminBlogRow[] {
-  ensureContentApplied();
-  const rows = getDb()
-    .prepare("SELECT key, data, updated_at FROM content WHERE key LIKE 'blog:%'")
-    .all() as { key: string; data: string; updated_at: string }[];
+export async function listBlogForAdmin(): Promise<AdminBlogRow[]> {
+  await ensureContentApplied();
+  const rows = await (
+    await getDb()
+  ).all<{ key: string; data: string; updated_at: string }>(
+    "SELECT key, data, updated_at FROM content WHERE key LIKE 'blog:%'",
+  );
   const stored = new Map(
     rows.map((r) => [
       r.key.slice(5),
@@ -124,9 +163,10 @@ export function listBlogForAdmin(): AdminBlogRow[] {
   );
 }
 
-export function getBlogEntry(slug: string): BlogEntry | null {
-  const row = getDb().prepare("SELECT data FROM content WHERE key = ?").get(`blog:${slug}`) as
-    { data: string } | undefined;
+export async function getBlogEntry(slug: string): Promise<BlogEntry | null> {
+  const row = await (
+    await getDb()
+  ).get<{ data: string }>("SELECT data FROM content WHERE key = ?", `blog:${slug}`);
   if (row) {
     const value = JSON.parse(row.data) as BlogOverride;
     return "deleted" in value ? null : value;
@@ -135,54 +175,40 @@ export function getBlogEntry(slug: string): BlogEntry | null {
 }
 
 /** Slugs in use: stored posts (including deleted built-ins) and built-in posts. */
-export function blogSlugTaken(slug: string) {
+export async function blogSlugTaken(slug: string) {
   return (
     isDefaultPost(slug) ||
-    !!getDb().prepare("SELECT 1 FROM content WHERE key = ?").get(`blog:${slug}`)
+    !!(await (await getDb()).get("SELECT 1 FROM content WHERE key = ?", `blog:${slug}`))
   );
 }
 
-export function saveBlogEntry(entry: BlogEntry, by: string, previousSlug?: string) {
-  const db = getDb();
-  db.exec("BEGIN");
-  try {
-    if (previousSlug && previousSlug !== entry.slug) {
-      if (isDefaultPost(previousSlug)) throw new Error("Built-in posts keep their address.");
-      remove(`blog:${previousSlug}`);
-    }
-    upsert(`blog:${entry.slug}`, entry, by);
-    db.exec("COMMIT");
-  } catch (error) {
-    db.exec("ROLLBACK");
-    throw error;
+export async function saveBlogEntry(entry: BlogEntry, by: string, previousSlug?: string) {
+  const steps: InStatement[] = [];
+  if (previousSlug && previousSlug !== entry.slug) {
+    if (isDefaultPost(previousSlug)) throw new Error("Built-in posts keep their address.");
+    steps.push(remove(`blog:${previousSlug}`));
   }
-  reloadContent();
+  steps.push(upsert(`blog:${entry.slug}`, entry, by));
+  await write(...steps);
 }
 
-export function deleteBlogEntry(slug: string, by: string) {
-  if (isDefaultPost(slug)) upsert(`blog:${slug}`, { slug, deleted: true }, by);
-  else remove(`blog:${slug}`);
-  reloadContent();
+export async function deleteBlogEntry(slug: string, by: string) {
+  await write(
+    isDefaultPost(slug)
+      ? upsert(`blog:${slug}`, { slug, deleted: true }, by)
+      : remove(`blog:${slug}`),
+  );
 }
 
 /** Undo all edits to a built-in post (including a deletion). */
-export function restoreBlogEntry(slug: string) {
+export async function restoreBlogEntry(slug: string) {
   if (!isDefaultPost(slug)) throw new Error("Only built-in posts can be restored.");
-  remove(`blog:${slug}`);
-  reloadContent();
+  await write(remove(`blog:${slug}`));
 }
 
-export function deletedBuiltInPosts() {
-  return (
-    getDb().prepare("SELECT key FROM content WHERE key LIKE 'blog:%'").all() as { key: string }[]
-  )
-    .map((r) => r.key.slice(5))
-    .filter((slug) => {
-      const entry = getDb()
-        .prepare("SELECT data FROM content WHERE key = ?")
-        .get(`blog:${slug}`) as {
-        data: string;
-      };
-      return "deleted" in (JSON.parse(entry.data) as object);
-    });
+export async function deletedBuiltInPosts() {
+  const rows = await (
+    await getDb()
+  ).all<{ key: string; data: string }>("SELECT key, data FROM content WHERE key LIKE 'blog:%'");
+  return rows.filter((r) => "deleted" in (JSON.parse(r.data) as object)).map((r) => r.key.slice(5));
 }

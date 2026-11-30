@@ -8,27 +8,28 @@ export const enquiryLimiter = createRateLimiter(5, 10 * 60 * 1000);
 const columns =
   "id, created_at, name, phone, email, service, city, message, status, notes, email_status";
 
-export function saveEnquiry(input: Omit<EnquiryInput, "website">, ip: string | null) {
-  const result = getDb()
-    .prepare(
-      `INSERT INTO enquiries (name, phone, email, service, city, message, ip)
+export async function saveEnquiry(input: Omit<EnquiryInput, "website">, ip: string | null) {
+  const result = await (
+    await getDb()
+  ).run(
+    `INSERT INTO enquiries (name, phone, email, service, city, message, ip)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .run(
-      input.name,
-      input.phone,
-      input.email || null,
-      input.service,
-      input.city,
-      input.message,
-      ip,
-    );
-  return Number(result.lastInsertRowid);
+    input.name,
+    input.phone,
+    input.email || null,
+    input.service,
+    input.city,
+    input.message,
+    ip,
+  );
+  return result.lastInsertRowid;
 }
 
 export type EnquiryFilter = { status?: EnquiryStatus | "all"; q?: string };
 
-export function listEnquiries({ status = "all", q = "" }: EnquiryFilter = {}): Enquiry[] {
+export async function listEnquiries({ status = "all", q = "" }: EnquiryFilter = {}): Promise<
+  Enquiry[]
+> {
   const where: string[] = [];
   const params: string[] = [];
   if (status !== "all") {
@@ -42,36 +43,40 @@ export function listEnquiries({ status = "all", q = "" }: EnquiryFilter = {}): E
     );
     params.push(...Array<string>(6).fill(`%${term}%`));
   }
-  return getDb()
-    .prepare(
-      `SELECT ${columns} FROM enquiries ${where.length ? `WHERE ${where.join(" AND ")}` : ""}
+  return (await getDb()).all<Enquiry>(
+    `SELECT ${columns} FROM enquiries ${where.length ? `WHERE ${where.join(" AND ")}` : ""}
        ORDER BY created_at DESC, id DESC LIMIT 1000`,
-    )
-    .all(...params) as Enquiry[];
+    ...params,
+  );
 }
 
-export function enquiryCounts() {
-  const rows = getDb()
-    .prepare("SELECT status, COUNT(*) AS n FROM enquiries GROUP BY status")
-    .all() as { status: EnquiryStatus; n: number }[];
+export async function enquiryCounts() {
+  const rows = await (
+    await getDb()
+  ).all<{ status: EnquiryStatus; n: number }>(
+    "SELECT status, COUNT(*) AS n FROM enquiries GROUP BY status",
+  );
   const counts = { new: 0, contacted: 0, closed: 0, total: 0 };
   for (const row of rows) {
-    counts[row.status] = row.n;
-    counts.total += row.n;
+    counts[row.status] = Number(row.n);
+    counts.total += Number(row.n);
   }
   return counts;
 }
 
-export function updateEnquiry(id: number, changes: { status?: EnquiryStatus; notes?: string }) {
-  const db = getDb();
+export async function updateEnquiry(
+  id: number,
+  changes: { status?: EnquiryStatus; notes?: string },
+) {
+  const db = await getDb();
   if (changes.status)
-    db.prepare("UPDATE enquiries SET status = ? WHERE id = ?").run(changes.status, id);
+    await db.run("UPDATE enquiries SET status = ? WHERE id = ?", changes.status, id);
   if (changes.notes !== undefined)
-    db.prepare("UPDATE enquiries SET notes = ? WHERE id = ?").run(changes.notes, id);
+    await db.run("UPDATE enquiries SET notes = ? WHERE id = ?", changes.notes, id);
 }
 
-export function deleteEnquiry(id: number) {
-  getDb().prepare("DELETE FROM enquiries WHERE id = ?").run(id);
+export async function deleteEnquiry(id: number) {
+  await (await getDb()).run("DELETE FROM enquiries WHERE id = ?", id);
 }
 
 function csvCell(value: unknown) {

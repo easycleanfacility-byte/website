@@ -83,8 +83,8 @@ function setAt(value: unknown, path: Path, next: unknown) {
 
 const isVideo = (url: string) => /\.(mp4|webm)(\?|$)/i.test(url);
 
-export function listSiteMedia(): SiteMediaSlot[] {
-  ensureContentApplied();
+export async function listSiteMedia(): Promise<SiteMediaSlot[]> {
+  await ensureContentApplied();
   const slots: SiteMediaSlot[] = [];
   const images = findContentDoc("images")!.read() as Record<string, Img>;
   const imagesDefault = defaultContent("images") as Record<string, Img>;
@@ -94,7 +94,7 @@ export function listSiteMedia(): SiteMediaSlot[] {
   const pages = contentDocs
     .filter((d) => d.key.startsWith("page:"))
     .map((d) => ({ doc: d, value: d.read() as { image: Img } }));
-  const posts = listBlogForAdmin();
+  const posts = await listBlogForAdmin();
   const usesOf = (url: string) => [
     ...pages
       .filter((p) => p.value.image.url === url)
@@ -210,8 +210,8 @@ function checkKind(target: SiteMediaTarget, url: string) {
   }
 }
 
-/** Point one slot at a new file (an uploaded /uploads/… URL). */
-export function replaceSiteMedia(
+/** Point one slot at a new file (an uploaded file's address). */
+export async function replaceSiteMedia(
   target: SiteMediaTarget,
   url: string,
   alt: string | undefined,
@@ -219,9 +219,9 @@ export function replaceSiteMedia(
 ) {
   checkKind(target, url);
   if (target.type === "blog") {
-    const entry = getBlogEntry(target.slug);
+    const entry = await getBlogEntry(target.slug);
     if (!entry) throw new Error("That post no longer exists.");
-    saveBlogEntry(
+    await saveBlogEntry(
       { ...entry, image: { url, alt: alt?.trim() || entry.image.alt } },
       by,
       target.slug,
@@ -233,11 +233,11 @@ export function replaceSiteMedia(
   const value = doc.read();
   setAt(value, target.urlPath, url);
   if (target.altPath && alt !== undefined && alt.trim()) setAt(value, target.altPath, alt.trim());
-  saveDoc(target.key, value, by);
+  await saveDoc(target.key, value, by);
 }
 
 /** Put one slot back to its original file (and description). */
-export function restoreSiteMedia(target: SiteMediaTarget, by: string) {
+export async function restoreSiteMedia(target: SiteMediaTarget, by: string) {
   if (target.type === "blog") throw new Error("Change blog covers from the blog editor.");
   const doc = findContentDoc(target.key);
   const base = defaultContent(target.key);
@@ -245,5 +245,5 @@ export function restoreSiteMedia(target: SiteMediaTarget, by: string) {
   const value = doc.read();
   setAt(value, target.urlPath, getAt(base, target.urlPath));
   if (target.altPath) setAt(value, target.altPath, getAt(base, target.altPath));
-  saveDoc(target.key, value, by);
+  await saveDoc(target.key, value, by);
 }

@@ -6,7 +6,7 @@ import { createMiddleware } from "@tanstack/react-start";
  */
 export const requireAdmin = createMiddleware({ type: "function" }).server(async ({ next }) => {
   const { currentAdmin } = await import("@/server/session");
-  const admin = currentAdmin();
+  const admin = await currentAdmin();
   if (!admin) throw new Error("Your admin session has ended. Please log in again.");
   return next({ context: { admin } });
 });

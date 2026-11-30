@@ -18,10 +18,16 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
 });
 
 // Apply the admin panel's stored content edits before anything renders or runs
-// (see src/ecfs/content-registry.ts). A cheap version check when nothing changed.
+// (see src/ecfs/content-registry.ts). At most one tiny version check every 2 seconds.
 const contentMiddleware = createMiddleware().server(async ({ next }) => {
   const { ensureContentApplied } = await import("@/server/content-store");
-  ensureContentApplied();
+  try {
+    await ensureContentApplied();
+  } catch (error) {
+    // The public site still works without the database (built-in content, last edits this
+    // instance loaded); only admin features and enquiries need it.
+    console.error("Content edits could not be loaded", error);
+  }
   return next();
 });
 

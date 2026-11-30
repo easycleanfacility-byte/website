@@ -12,7 +12,7 @@ export const listMediaFn = createServerFn({ method: "GET" })
   )
   .handler(async ({ data }) => {
     const { listMedia } = await import("@/server/media");
-    return listMedia(data.kind);
+    return await listMedia(data.kind);
   });
 
 export const updateMediaAltFn = createServerFn({ method: "POST" })
@@ -22,7 +22,7 @@ export const updateMediaAltFn = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const { setMediaAlt } = await import("@/server/media");
-    setMediaAlt(data.id, data.alt);
+    await setMediaAlt(data.id, data.alt);
     return { ok: true };
   });
 
@@ -34,6 +34,35 @@ export const deleteMediaFn = createServerFn({ method: "POST" })
     try {
       await deleteMedia(data.id);
       return { ok: true as const };
+    } catch (error) {
+      if (error instanceof UploadError) return { ok: false as const, error: error.message };
+      throw error;
+    }
+  });
+
+/** "blob" when hosted (the browser uploads straight to Vercel Blob), "disk" when local. */
+export const uploadModeFn = createServerFn({ method: "GET" })
+  .middleware([requireAdmin])
+  .handler(async () => {
+    const { storageMode, UploadError } = await import("@/server/media");
+    try {
+      return { mode: storageMode(), error: null };
+    } catch (error) {
+      if (error instanceof UploadError) return { mode: null, error: error.message };
+      throw error;
+    }
+  });
+
+/** After a browser-to-Blob upload: check the stored file and add it to the library. */
+export const registerUploadFn = createServerFn({ method: "POST" })
+  .middleware([requireAdmin])
+  .validator((input: unknown) =>
+    z.object({ url: z.string().url().max(500), name: z.string().max(300) }).parse(input),
+  )
+  .handler(async ({ data }) => {
+    const { registerBlobUpload, UploadError } = await import("@/server/media");
+    try {
+      return { ok: true as const, item: await registerBlobUpload(data.url, data.name) };
     } catch (error) {
       if (error instanceof UploadError) return { ok: false as const, error: error.message };
       throw error;
@@ -55,7 +84,7 @@ export const listSiteMediaFn = createServerFn({ method: "GET" })
   .middleware([requireAdmin])
   .handler(async () => {
     const { listSiteMedia } = await import("@/server/site-media");
-    return listSiteMedia();
+    return await listSiteMedia();
   });
 
 export const replaceSiteMediaFn = createServerFn({ method: "POST" })
@@ -76,7 +105,12 @@ export const replaceSiteMediaFn = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { replaceSiteMedia } = await import("@/server/site-media");
     try {
-      replaceSiteMedia(data.target as SiteMediaTarget, data.url, data.alt, context.admin.email);
+      await replaceSiteMedia(
+        data.target as SiteMediaTarget,
+        data.url,
+        data.alt,
+        context.admin.email,
+      );
       return { ok: true as const };
     } catch (error) {
       return { ok: false as const, error: error instanceof Error ? error.message : String(error) };
@@ -89,7 +123,7 @@ export const restoreSiteMediaFn = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { restoreSiteMedia } = await import("@/server/site-media");
     try {
-      restoreSiteMedia(data.target as SiteMediaTarget, context.admin.email);
+      await restoreSiteMedia(data.target as SiteMediaTarget, context.admin.email);
       return { ok: true as const };
     } catch (error) {
       return { ok: false as const, error: error instanceof Error ? error.message : String(error) };

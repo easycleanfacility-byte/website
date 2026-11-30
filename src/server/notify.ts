@@ -52,9 +52,9 @@ function transport() {
         port: s.port,
         secure: s.secure,
         ...(s.user ? { auth: { user: s.user, pass: s.pass ?? "" } } : {}),
-        connectionTimeout: 15_000,
-        greetingTimeout: 15_000,
-        socketTimeout: 30_000,
+        connectionTimeout: 8_000,
+        greetingTimeout: 8_000,
+        socketTimeout: 15_000,
       }),
     };
   }
@@ -135,7 +135,7 @@ export async function notifyNewEnquiry(id: number, enquiry: EnquiryFields): Prom
     }
   }
   try {
-    getDb().prepare("UPDATE enquiries SET email_status = ? WHERE id = ?").run(status, id);
+    await (await getDb()).run("UPDATE enquiries SET email_status = ? WHERE id = ?", status, id);
   } catch {
     /* the enquiry itself is already saved */
   }

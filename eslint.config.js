@@ -8,7 +8,7 @@ import tseslint from "typescript-eslint";
 export default tseslint.config(
   {
     // Build output and generated files; do not lint by hand.
-    ignores: ["dist", ".output", ".vinxi", "src/routeTree.gen.ts"],
+    ignores: ["dist", ".output", ".vinxi", ".vercel", "src/routeTree.gen.ts"],
   },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],

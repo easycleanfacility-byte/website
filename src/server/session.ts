@@ -8,8 +8,8 @@ export function currentAdmin() {
   return userForSession(getCookie(SESSION_COOKIE));
 }
 
-export function startSession(userId: number) {
-  const { id } = createSession(userId);
+export async function startSession(userId: number) {
+  const { id } = await createSession(userId);
   setCookie(SESSION_COOKIE, id, {
     httpOnly: true,
     sameSite: "lax",
@@ -19,9 +19,9 @@ export function startSession(userId: number) {
   });
 }
 
-export function endSession() {
+export async function endSession() {
   const id = getCookie(SESSION_COOKIE);
-  if (id) deleteSession(id);
+  if (id) await deleteSession(id);
   deleteCookie(SESSION_COOKIE, { path: "/" });
 }
 

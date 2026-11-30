@@ -1,5 +1,9 @@
-// Uploaded images and videos: stored in DATA_DIR/uploads, listed in the media table,
-// served by src/routes/uploads.$file.ts at /uploads/<file>.
+// Uploaded images and videos, listed in the media table. Two storage modes:
+// - Hosted ("blob", when BLOB_READ_WRITE_TOKEN is set): the browser uploads straight to Vercel
+//   Blob (Vercel functions accept at most 4.5 MB per request, far below video sizes), then
+//   registerBlobUpload() checks the stored file and records it.
+// - Local ("disk"): files are streamed to DATA_DIR/uploads and served by
+//   src/routes/uploads.$file.ts at /uploads/<file>.
 import { randomBytes } from "node:crypto";
 import { createWriteStream } from "node:fs";
 import { open, rm, stat } from "node:fs/promises";
@@ -23,10 +27,22 @@ export const mediaTypes: Record<string, { mime: string; kind: MediaKind; maxByte
   webm: { mime: "video/webm", kind: "video", maxBytes: 150 * MB },
 };
 
+export type StorageMode = "blob" | "disk";
+
+export function storageMode(): StorageMode {
+  if (process.env["BLOB_READ_WRITE_TOKEN"]?.trim()) return "blob";
+  if (process.env["VERCEL"]) {
+    throw new UploadError("Uploads aren't set up yet: connect a Vercel Blob store to the project.");
+  }
+  return "disk";
+}
+
 export const mediaUrl = (file: string) => `/uploads/${file}`;
 
 /** Stored file names: 16 hex chars plus a known extension. Anything else is rejected. */
 export const safeFileName = /^[0-9a-f]{16}\.(jpg|jpeg|png|webp|mp4|webm)$/;
+/** Blob pathnames chosen by the browser: the same names, under uploads/. */
+export const blobPathname = /^uploads\/[0-9a-f]{16}\.(jpg|jpeg|png|webp|mp4|webm)$/;
 
 export function extensionOf(name: string) {
   return name.toLowerCase().match(/\.([a-z0-9]+)$/)?.[1] ?? "";
@@ -54,11 +70,40 @@ export function matchesSignature(ext: string, head: Buffer) {
 
 export class UploadError extends Error {}
 
+const unsupported = "Use a JPG, PNG or WebP image, or an MP4 or WebM video.";
+const tooLarge = (maxBytes: number) => `That file is too large. The limit is ${maxBytes / MB} MB.`;
+const cleanName = (name: string) => name.replace(/[^\w.\- ()]/g, "_").slice(0, 120) || "file";
+
+async function insertMedia(row: {
+  file: string;
+  url: string | null;
+  name: string;
+  kind: MediaKind;
+  mime: string;
+  size: number;
+}) {
+  const result = await (
+    await getDb()
+  ).run(
+    "INSERT INTO media (file, url, original_name, kind, mime, size, alt) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    row.file,
+    row.url,
+    cleanName(row.name),
+    row.kind,
+    row.mime,
+    row.size,
+    "",
+  );
+  return (await getMedia(result.lastInsertRowid))!;
+}
+
+// ---------------------------------------------------------------- local disk
+
 /** Streams the request body to disk (never fully in memory), enforcing type and size limits. */
 export async function saveUpload(originalName: string, body: WebReadableStream<Uint8Array> | null) {
   const ext = extensionOf(originalName);
   const type = mediaTypes[ext];
-  if (!type) throw new UploadError("Use a JPG, PNG or WebP image, or an MP4 or WebM video.");
+  if (!type) throw new UploadError(unsupported);
   if (!body) throw new UploadError("The file was empty.");
   const file = `${randomBytes(8).toString("hex")}.${ext}`;
   const path = join(uploadsDir(), file);
@@ -66,9 +111,8 @@ export async function saveUpload(originalName: string, body: WebReadableStream<U
   const limit = new Transform({
     transform(chunk: Buffer, _encoding, callback) {
       size += chunk.length;
-      if (size > type.maxBytes) {
-        callback(new UploadError(`That file is too large. The limit is ${type.maxBytes / MB} MB.`));
-      } else callback(null, chunk);
+      if (size > type.maxBytes) callback(new UploadError(tooLarge(type.maxBytes)));
+      else callback(null, chunk);
     },
   });
   try {
@@ -85,49 +129,109 @@ export async function saveUpload(originalName: string, body: WebReadableStream<U
     await rm(path, { force: true });
     throw error;
   }
-  const cleanName = originalName.replace(/[^\w.\- ()]/g, "_").slice(0, 120);
-  const result = getDb()
-    .prepare(
-      "INSERT INTO media (file, original_name, kind, mime, size, alt) VALUES (?, ?, ?, ?, ?, ?)",
-    )
-    .run(file, cleanName, type.kind, type.mime, size, "");
-  return getMedia(Number(result.lastInsertRowid))!;
+  return insertMedia({ file, url: null, name: originalName, ...type, size });
 }
 
-type MediaRow = Omit<MediaItem, "url">;
-const withUrl = (row: MediaRow): MediaItem => ({ ...row, url: mediaUrl(row.file) });
+export async function uploadStat(file: string) {
+  if (!safeFileName.test(file)) return null;
+  const path = join(uploadsDir(), file);
+  try {
+    const info = await stat(path);
+    return info.isFile() ? { path, size: info.size, mtime: info.mtime } : null;
+  } catch {
+    return null;
+  }
+}
 
-export function getMedia(id: number) {
-  const row = getDb().prepare("SELECT * FROM media WHERE id = ?").get(id) as MediaRow | undefined;
+// ---------------------------------------------------------------- Vercel Blob
+
+/** Upload limits for one browser-to-Blob upload (checked before Blob issues a token). */
+export function blobUploadRules(pathname: string) {
+  const type = mediaTypes[extensionOf(pathname)];
+  if (!blobPathname.test(pathname) || !type) throw new UploadError(unsupported);
+  return {
+    allowedContentTypes: [type.mime],
+    maximumSizeInBytes: type.maxBytes,
+    addRandomSuffix: false,
+    allowOverwrite: false,
+    // Names are random and never reused, so browsers and the CDN can keep them.
+    cacheControlMaxAge: 60 * 60 * 24 * 365,
+  };
+}
+
+const isBlobUrl = (url: URL) =>
+  url.protocol === "https:" && url.hostname.endsWith(".public.blob.vercel-storage.com");
+
+/** Checks a file the browser just uploaded to Blob, then adds it to the library. */
+export async function registerBlobUpload(urlText: string, originalName: string) {
+  let url: URL;
+  try {
+    url = new URL(urlText);
+  } catch {
+    throw new UploadError("The upload didn't finish. Please try again.");
+  }
+  if (!isBlobUrl(url)) throw new UploadError("The upload didn't finish. Please try again.");
+  const { del, head } = await import("@vercel/blob");
+  const info = await head(url.href);
+  const ext = extensionOf(info.pathname);
+  const type = mediaTypes[ext];
+  const reject = async (message: string) => {
+    await del(url.href).catch(() => undefined);
+    throw new UploadError(message);
+  };
+  if (!blobPathname.test(info.pathname) || !type) return reject(unsupported);
+  if (info.size === 0) return reject("The file was empty.");
+  if (info.size > type.maxBytes) return reject(tooLarge(type.maxBytes));
+  const response = await fetch(url.href, { headers: { Range: "bytes=0-15" } });
+  const headBytes = Buffer.from(await response.arrayBuffer()).subarray(0, 16);
+  if (!matchesSignature(ext, headBytes)) return reject(`That file isn't a valid .${ext} file.`);
+  const existing = await (
+    await getDb()
+  ).get<{ id: number }>("SELECT id FROM media WHERE file = ?", info.pathname);
+  if (existing) return (await getMedia(existing.id))!;
+  return insertMedia({
+    file: info.pathname,
+    url: url.href,
+    name: originalName,
+    ...type,
+    size: info.size,
+  });
+}
+
+// ---------------------------------------------------------------- library
+
+type MediaRow = Omit<MediaItem, "url"> & { url: string | null };
+const withUrl = (row: MediaRow): MediaItem => ({ ...row, url: row.url || mediaUrl(row.file) });
+
+export async function getMedia(id: number) {
+  const row = await (await getDb()).get<MediaRow>("SELECT * FROM media WHERE id = ?", id);
   return row ? withUrl(row) : null;
 }
 
-export function listMedia(kind?: MediaKind): MediaItem[] {
-  const rows = (
-    kind
-      ? getDb().prepare("SELECT * FROM media WHERE kind = ? ORDER BY id DESC").all(kind)
-      : getDb().prepare("SELECT * FROM media ORDER BY id DESC").all()
-  ) as MediaRow[];
+export async function listMedia(kind?: MediaKind): Promise<MediaItem[]> {
+  const db = await getDb();
+  const rows = kind
+    ? await db.all<MediaRow>("SELECT * FROM media WHERE kind = ? ORDER BY id DESC", kind)
+    : await db.all<MediaRow>("SELECT * FROM media ORDER BY id DESC");
   return rows.map(withUrl);
 }
 
-export function setMediaAlt(id: number, alt: string) {
-  getDb().prepare("UPDATE media SET alt = ? WHERE id = ?").run(alt, id);
+export async function setMediaAlt(id: number, alt: string) {
+  await (await getDb()).run("UPDATE media SET alt = ? WHERE id = ?", alt, id);
 }
 
 /** Content documents that reference this upload (so it isn't deleted while in use). */
-export function mediaUsage(file: string) {
-  return (
-    getDb()
-      .prepare("SELECT key FROM content WHERE instr(data, ?) > 0 ORDER BY key")
-      .all(mediaUrl(file)) as { key: string }[]
-  ).map((r) => r.key);
+export async function mediaUsage(url: string) {
+  const rows = await (
+    await getDb()
+  ).all<{ key: string }>("SELECT key FROM content WHERE instr(data, ?) > 0 ORDER BY key", url);
+  return rows.map((r) => r.key);
 }
 
 export async function deleteMedia(id: number) {
-  const item = getMedia(id);
+  const item = await getMedia(id);
   if (!item) return;
-  const usedBy = mediaUsage(item.file);
+  const usedBy = await mediaUsage(item.url);
   if (usedBy.length) {
     const { findContentDoc } = await import("@/ecfs/content-registry");
     const names = usedBy.map((key) =>
@@ -139,17 +243,11 @@ export async function deleteMedia(id: number) {
       `This file is still used in ${names.join(", ")}. Replace it there first.`,
     );
   }
-  getDb().prepare("DELETE FROM media WHERE id = ?").run(id);
-  await rm(join(uploadsDir(), item.file), { force: true });
-}
-
-export async function uploadStat(file: string) {
-  if (!safeFileName.test(file)) return null;
-  const path = join(uploadsDir(), file);
-  try {
-    const info = await stat(path);
-    return info.isFile() ? { path, size: info.size, mtime: info.mtime } : null;
-  } catch {
-    return null;
+  await (await getDb()).run("DELETE FROM media WHERE id = ?", id);
+  if (item.url.startsWith("https://")) {
+    const { del } = await import("@vercel/blob");
+    await del(item.url).catch((error) => console.error("Could not delete the stored file", error));
+  } else {
+    await rm(join(uploadsDir(), item.file), { force: true });
   }
 }

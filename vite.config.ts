@@ -1,6 +1,7 @@
-// Plain TanStack Start config for a Node server build. The site keeps its database
-// and uploads on local disk (see src/server/db.ts), so it must run as a long-lived
-// Node process (`npm run build && npm start`), not on Cloudflare Workers.
+// TanStack Start config. Two build targets (see src/server/db.ts and media.ts):
+// - On Vercel (VERCEL is set during its builds): Vercel functions, with the database in
+//   Turso and uploads in Vercel Blob. Nitro writes .vercel/output, which Vercel deploys.
+// - Elsewhere: a plain Node server (`npm run build && npm start`) using ./data on disk.
 import { defineConfig } from "vite";
 import tailwindcss from "@tailwindcss/vite";
 import tsConfigPaths from "vite-tsconfig-paths";
@@ -21,7 +22,9 @@ export default defineConfig(({ command }) => ({
         client: { files: ["**/server/**"], specifiers: ["server-only"] },
       },
     }),
-    ...(command === "build" ? [nitro({ preset: "node-server" })] : []),
+    ...(command === "build"
+      ? [nitro({ preset: process.env["VERCEL"] ? "vercel" : "node-server" })]
+      : []),
     viteReact(),
   ],
   // One year for the server and browser bundles, so year-based copy (footer,

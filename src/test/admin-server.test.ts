@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import type { ReadableStream as WebReadableStream } from "node:stream/web";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   authenticate,
   createAdmin,
@@ -17,7 +17,7 @@ import {
   verifyPassword,
   SESSION_DAYS,
 } from "@/server/auth";
-import { closeDb } from "@/server/db";
+import { closeDb, Db, getDb } from "@/server/db";
 import {
   enquiriesCsv,
   enquiryCounts,
@@ -25,7 +25,14 @@ import {
   saveEnquiry,
   updateEnquiry,
 } from "@/server/enquiries";
-import { deleteMedia, matchesSignature, saveUpload, UploadError } from "@/server/media";
+import {
+  blobUploadRules,
+  deleteMedia,
+  matchesSignature,
+  saveUpload,
+  storageMode,
+  UploadError,
+} from "@/server/media";
 import {
   deleteBlogEntry,
   ensureContentApplied,
@@ -43,17 +50,22 @@ import { sitemapXml } from "@/routes/sitemap[.]xml";
 let dir: string;
 const previous = process.env["DATA_DIR"];
 
-beforeAll(() => {
+beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), "ecfs-test-"));
   process.env["DATA_DIR"] = dir;
-  closeDb();
+  await closeDb();
 });
 
-afterAll(() => {
-  closeDb();
+afterAll(async () => {
+  await closeDb();
   if (previous === undefined) delete process.env["DATA_DIR"];
   else process.env["DATA_DIR"] = previous;
-  rmSync(dir, { recursive: true, force: true });
+  // Windows can hold the database file a moment after it closes; it's a temp folder either way.
+  try {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  } catch {
+    /* left for the OS to clean up */
+  }
 });
 
 const stream = (bytes: Buffer) =>
@@ -79,17 +91,20 @@ describe("admin accounts and sessions", () => {
   it("expires sessions and ends them on password change", async () => {
     const id = (await authenticate("owner@ecfs.test", "a-long-password"))!.id;
     const now = Date.now();
-    const session = createSession(id, now);
-    expect(userForSession(session.id, now)?.id).toBe(id);
-    expect(userForSession(session.id, now + (SESSION_DAYS + 1) * 86_400_000)).toBeNull();
-    expect(userForSession("not-a-session")).toBeNull();
+    const session = await createSession(id, now);
+    expect((await userForSession(session.id, now))?.id).toBe(id);
+    expect(await userForSession(session.id, now + (SESSION_DAYS + 1) * 86_400_000)).toBeNull();
+    expect(await userForSession("not-a-session")).toBeNull();
     await setAdminPassword(id, "another-long-password");
-    expect(userForSession(session.id)).toBeNull();
+    expect(await userForSession(session.id)).toBeNull();
   });
 
-  it("never removes the last admin", () => {
-    const id = 1;
-    expect(() => deleteAdmin(id)).toThrow(/last admin/);
+  it("never removes the last admin, and removing an admin ends their sessions", async () => {
+    await expect(deleteAdmin(1)).rejects.toThrow(/last admin/);
+    const other = await createAdmin("second@ecfs.test", "a-long-password");
+    const session = await createSession(other);
+    await deleteAdmin(other);
+    expect(await userForSession(session.id)).toBeNull();
   });
 
   it("rate-limits by key within a window", () => {
@@ -118,16 +133,19 @@ describe("enquiries", () => {
     expect(enquiryInput.safeParse({ ...valid, name: "  " }).success).toBe(false);
   });
 
-  it("saves, filters, updates and exports enquiries", () => {
-    const id = saveEnquiry(valid, "127.0.0.1");
-    saveEnquiry({ ...valid, name: "=HYPERLINK(1)", city: "Surat" }, null);
-    expect(listEnquiries()).toHaveLength(2);
-    expect(listEnquiries({ q: "surat" })).toHaveLength(1);
-    updateEnquiry(id, { status: "contacted", notes: "Called" });
-    expect(listEnquiries({ status: "contacted" })[0]).toMatchObject({ id, notes: "Called" });
-    expect(enquiryCounts()).toMatchObject({ new: 1, contacted: 1, total: 2 });
+  it("saves, filters, updates and exports enquiries", async () => {
+    const id = await saveEnquiry(valid, "127.0.0.1");
+    await saveEnquiry({ ...valid, name: "=HYPERLINK(1)", city: "Surat" }, null);
+    expect(await listEnquiries()).toHaveLength(2);
+    expect(await listEnquiries({ q: "surat" })).toHaveLength(1);
+    await updateEnquiry(id, { status: "contacted", notes: "Called" });
+    expect((await listEnquiries({ status: "contacted" }))[0]).toMatchObject({
+      id,
+      notes: "Called",
+    });
+    expect(await enquiryCounts()).toMatchObject({ new: 1, contacted: 1, total: 2 });
     // Formula-like cells are neutralised for spreadsheet apps.
-    expect(enquiriesCsv(listEnquiries())).toContain(`"'=HYPERLINK(1)"`);
+    expect(enquiriesCsv(await listEnquiries())).toContain(`"'=HYPERLINK(1)"`);
   });
 });
 
@@ -153,25 +171,59 @@ describe("uploads", () => {
   it("won't delete a file that content still uses", async () => {
     const item = await saveUpload("cover.png", stream(png));
     const images = defaultContent("images") as Record<string, { url: string; alt: string }>;
-    saveDoc("images", { ...images, office: { url: item.url, alt: "Office" } }, "test");
+    await saveDoc("images", { ...images, office: { url: item.url, alt: "Office" } }, "test");
     await expect(deleteMedia(item.id)).rejects.toThrow(/Site photos/);
-    resetDoc("images");
+    await resetDoc("images");
     await expect(deleteMedia(item.id)).resolves.toBeUndefined();
+  });
+
+  it("uses local disk when no Blob store is set, and limits what a Blob token allows", () => {
+    expect(storageMode()).toBe("disk");
+    expect(blobUploadRules("uploads/0123456789abcdef.mp4")).toMatchObject({
+      allowedContentTypes: ["video/mp4"],
+      maximumSizeInBytes: 150 * 1024 * 1024,
+      addRandomSuffix: false,
+    });
+    expect(() => blobUploadRules("uploads/../secret.mp4")).toThrow(UploadError);
+    expect(() => blobUploadRules("uploads/0123456789abcdef.svg")).toThrow(UploadError);
+    expect(() => blobUploadRules("other/0123456789abcdef.png")).toThrow(UploadError);
   });
 });
 
 describe("content store", () => {
-  it("saves, applies and resets a document", () => {
-    ensureContentApplied();
+  it("saves, applies and resets a document", async () => {
+    await ensureContentApplied();
     const home = { ...(defaultContent("home") as typeof homeCopy), heroButton: "Book a visit" };
-    saveDoc("home", home, "test");
+    await saveDoc("home", home, "test");
     expect(homeCopy.heroButton).toBe("Book a visit");
-    expect(() => saveDoc("home", { ...home, extra: "x" }, "test")).toThrow(/unexpected/);
-    resetDoc("home");
+    await expect(saveDoc("home", { ...home, extra: "x" }, "test")).rejects.toThrow(/unexpected/);
+    await resetDoc("home");
     expect(homeCopy.heroButton).toBe("Get a free site assessment");
   });
 
-  it("keeps blog drafts off the site and the sitemap", () => {
+  it("picks up an edit saved by another server instance", async () => {
+    const db = await getDb();
+    const home = { ...(defaultContent("home") as typeof homeCopy), heroButton: "Call us today" };
+    // What another instance's saveDoc writes: the row plus the version bump.
+    await db.transaction([
+      {
+        sql: "INSERT INTO content (key, data) VALUES ('doc:home', ?)",
+        args: [JSON.stringify(home)],
+      },
+      "UPDATE content_version SET v = v + 1 WHERE id = 1",
+    ]);
+    vi.useFakeTimers({ now: Date.now() + 5000, toFake: ["Date"] });
+    try {
+      await ensureContentApplied();
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(homeCopy.heroButton).toBe("Call us today");
+    await resetDoc("home");
+    expect(homeCopy.heroButton).toBe("Get a free site assessment");
+  });
+
+  it("keeps blog drafts off the site and the sitemap", async () => {
     const entry = {
       slug: "draft-guide",
       title: "Draft guide",
@@ -182,16 +234,16 @@ describe("content store", () => {
       status: "draft" as const,
       publishedAt: "2026-11-29",
     };
-    saveBlogEntry(entry, "test");
+    await saveBlogEntry(entry, "test");
     expect(findBlogPost("draft-guide")).toBeUndefined();
     expect(sitemapXml()).not.toContain("draft-guide");
-    expect(listBlogForAdmin().find((p) => p.slug === "draft-guide")?.status).toBe("draft");
+    expect((await listBlogForAdmin()).find((p) => p.slug === "draft-guide")?.status).toBe("draft");
 
-    saveBlogEntry({ ...entry, status: "published" }, "test", "draft-guide");
+    await saveBlogEntry({ ...entry, status: "published" }, "test", "draft-guide");
     expect(blogPosts[0]?.slug).toBe("draft-guide");
     expect(sitemapXml()).toContain("draft-guide");
 
-    deleteBlogEntry("draft-guide", "test");
+    await deleteBlogEntry("draft-guide", "test");
     expect(findBlogPost("draft-guide")).toBeUndefined();
   });
 });
@@ -230,7 +282,7 @@ describe("enquiry email notifications", () => {
     }) as typeof transport.sendMail;
     setTestTransport(transport);
     try {
-      const id = saveEnquiry(enquiry, null);
+      const id = await saveEnquiry(enquiry, null);
       expect(await notifyNewEnquiry(id, enquiry)).toBe("sent");
       const message = JSON.parse(sent[0]!.message) as {
         to: { address: string }[];
@@ -238,7 +290,7 @@ describe("enquiry email notifications", () => {
       };
       expect(message.to[0]?.address).toBe("info@easycleanfacility.in");
       expect(message.replyTo[0]?.address).toBe("ravi@example.com");
-      expect(listEnquiries().find((e) => e.id === id)?.email_status).toBe("sent");
+      expect((await listEnquiries()).find((e) => e.id === id)?.email_status).toBe("sent");
     } finally {
       setTestTransport(null);
     }
@@ -249,9 +301,9 @@ describe("enquiry email notifications", () => {
     const saved = process.env["SMTP_HOST"];
     process.env["SMTP_HOST"] = "";
     try {
-      const id = saveEnquiry({ ...enquiry, email: "" }, null);
+      const id = await saveEnquiry({ ...enquiry, email: "" }, null);
       expect(await notifyNewEnquiry(id, { ...enquiry, email: "" })).toBe("off");
-      expect(listEnquiries().find((e) => e.id === id)?.email_status).toBe("off");
+      expect((await listEnquiries()).find((e) => e.id === id)?.email_status).toBe("off");
     } finally {
       if (saved === undefined) delete process.env["SMTP_HOST"];
       else process.env["SMTP_HOST"] = saved;
@@ -262,7 +314,7 @@ describe("enquiry email notifications", () => {
 describe("site media (On the website)", () => {
   it("lists every image and video slot with where it is used", async () => {
     const { listSiteMedia } = await import("@/server/site-media");
-    const slots = listSiteMedia();
+    const slots = await listSiteMedia();
     const groups = new Set(slots.map((s) => s.group));
     expect(groups).toEqual(new Set(["Site photos", "Videos", "Client logos"]));
     const hero = slots.find((s) => s.id === "images.hero")!;
@@ -289,53 +341,95 @@ describe("site media (On the website)", () => {
       altPath: ["office", "alt"],
     };
 
-    replaceSiteMedia(target, "/uploads/0123456789abcdef.webp", "Our Ahmedabad office", "test");
+    await replaceSiteMedia(
+      target,
+      "/uploads/0123456789abcdef.webp",
+      "Our Ahmedabad office",
+      "test",
+    );
     expect(photos.office).toEqual({
       url: "/uploads/0123456789abcdef.webp",
       alt: "Our Ahmedabad office",
     });
-    expect(listSiteMedia().find((s) => s.id === "images.office")?.edited).toBe(true);
-    restoreSiteMedia(target, "test");
+    expect((await listSiteMedia()).find((s) => s.id === "images.office")?.edited).toBe(true);
+    await restoreSiteMedia(target, "test");
     expect(photos.office.url).toBe(original);
 
     const video = { type: "doc" as const, key: "videos", urlPath: ["floor", "src"] };
-    expect(() =>
+    await expect(
       replaceSiteMedia(video, "/uploads/0123456789abcdef.webp", undefined, "test"),
-    ).toThrow(/video/);
-    replaceSiteMedia(video, "/uploads/0123456789abcdef.mp4", undefined, "test");
+    ).rejects.toThrow(/video/);
+    await replaceSiteMedia(video, "/uploads/0123456789abcdef.mp4", undefined, "test");
     expect(clips.floor.src).toBe("/uploads/0123456789abcdef.mp4");
-    restoreSiteMedia(video, "test");
+    await restoreSiteMedia(video, "test");
 
-    replaceSiteMedia(
+    await replaceSiteMedia(
       { type: "doc", key: "images", urlPath: ["parallaxSky", "url"] },
       "/uploads/0123456789abcdef.png",
       undefined,
       "test",
     );
     expect(parallaxLayers.sky).toBe("/uploads/0123456789abcdef.png");
-    restoreSiteMedia({ type: "doc", key: "images", urlPath: ["parallaxSky", "url"] }, "test");
+    await restoreSiteMedia({ type: "doc", key: "images", urlPath: ["parallaxSky", "url"] }, "test");
 
     const logo = { type: "doc" as const, key: "logos", urlPath: [0, "image"], altPath: [0, "alt"] };
-    replaceSiteMedia(logo, "/uploads/0123456789abcdef.png", "Logo", "test");
+    await replaceSiteMedia(logo, "/uploads/0123456789abcdef.png", "Logo", "test");
     expect(clientLogos[0]).toMatchObject({ image: "/uploads/0123456789abcdef.png", alt: "Logo" });
-    restoreSiteMedia(logo, "test");
+    await restoreSiteMedia(logo, "test");
     expect(clientLogos[0]?.image).toBeUndefined();
 
-    expect(() =>
+    await expect(
       replaceSiteMedia(
         { type: "doc", key: "images", urlPath: ["__proto__", "url"] },
         "/x.png",
         undefined,
         "test",
       ),
-    ).toThrow(/Invalid field/);
-    expect(() =>
+    ).rejects.toThrow(/Invalid field/);
+    await expect(
       replaceSiteMedia(
         { type: "doc", key: "images", urlPath: ["office", "nope"] },
         "/x.png",
         undefined,
         "test",
       ),
-    ).toThrow(/Invalid field/);
+    ).rejects.toThrow(/Invalid field/);
+  });
+});
+
+describe("database upgrades", () => {
+  it("upgrades a database made by the earlier node:sqlite version in place", async () => {
+    const { DatabaseSync } = await import("node:sqlite");
+    const { createClient } = await import("@libsql/client");
+    const { migrate } = await import("@/server/db");
+    const file = join(dir, "legacy.db");
+    // The earlier code's schema at version 2 (it tracked versions in PRAGMA user_version).
+    const legacy = new DatabaseSync(file);
+    legacy.exec(`
+      CREATE TABLE admin_users (id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        password_hash TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')));
+      CREATE TABLE content (key TEXT PRIMARY KEY, data TEXT NOT NULL,
+        updated_at TEXT NOT NULL DEFAULT (datetime('now')), updated_by TEXT);
+      CREATE TABLE media (id INTEGER PRIMARY KEY, file TEXT NOT NULL UNIQUE,
+        original_name TEXT NOT NULL, kind TEXT NOT NULL, mime TEXT NOT NULL, size INTEGER NOT NULL,
+        alt TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT (datetime('now')));
+      INSERT INTO admin_users (email, password_hash) VALUES ('kept@ecfs.test', 'x');
+      PRAGMA user_version = 2;
+    `);
+    legacy.close();
+    const client = createClient({ url: `file:${file}` });
+    try {
+      await migrate(client);
+      await migrate(client); // a second run changes nothing
+      const db = new Db(client);
+      expect(await db.get("SELECT version FROM schema_version")).toEqual({ version: 3 });
+      expect(await db.get("SELECT email FROM admin_users")).toEqual({ email: "kept@ecfs.test" });
+      expect(await db.get("SELECT v FROM content_version")).toEqual({ v: 0 });
+      await db.run(
+        "INSERT INTO media (file, url, original_name, kind, mime, size) VALUES ('a', 'b', 'c', 'image', 'image/png', 1)",
+      );
+    } finally {
+      client.close();
+    }
   });
 });

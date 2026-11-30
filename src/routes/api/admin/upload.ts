@@ -23,10 +23,12 @@ export const Route = createFileRoute("/api/admin/upload")({
           return json({ error: "Upload refused." }, 403);
         }
         const { currentAdmin } = await import("@/server/session");
-        if (!currentAdmin()) return json({ error: "Please log in again." }, 401);
+        if (!(await currentAdmin())) return json({ error: "Please log in again." }, 401);
         const name = new URL(request.url).searchParams.get("name") ?? "";
-        const { saveUpload, UploadError } = await import("@/server/media");
+        const { saveUpload, storageMode, UploadError } = await import("@/server/media");
         try {
+          // Hosted uploads go straight to Vercel Blob (api/admin/blob-upload), never here.
+          if (storageMode() !== "disk") return json({ error: "Upload refused." }, 400);
           const item = await saveUpload(name, request.body as never);
           return json({ item });
         } catch (error) {

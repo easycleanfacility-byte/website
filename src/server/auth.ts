@@ -42,45 +42,60 @@ export function checkPasswordRules(password: string) {
 export async function createAdmin(email: string, password: string) {
   const problem = checkPasswordRules(password);
   if (problem) throw new Error(problem);
-  const db = getDb();
-  const result = db
-    .prepare("INSERT INTO admin_users (email, password_hash) VALUES (?, ?)")
-    .run(normalizeEmail(email), await hashPassword(password));
-  return Number(result.lastInsertRowid);
+  const hash = await hashPassword(password);
+  const result = await (
+    await getDb()
+  ).run(
+    "INSERT INTO admin_users (email, password_hash) VALUES (?, ?)",
+    normalizeEmail(email),
+    hash,
+  );
+  return result.lastInsertRowid;
 }
 
-export function listAdmins(): AdminUser[] {
-  return getDb()
-    .prepare("SELECT id, email, created_at FROM admin_users ORDER BY email")
-    .all() as AdminUser[];
+export async function listAdmins(): Promise<AdminUser[]> {
+  return (await getDb()).all<AdminUser>(
+    "SELECT id, email, created_at FROM admin_users ORDER BY email",
+  );
 }
 
-export function countAdmins() {
-  return (getDb().prepare("SELECT COUNT(*) AS n FROM admin_users").get() as { n: number }).n;
+export async function countAdmins() {
+  const row = await (await getDb()).get<{ n: number }>("SELECT COUNT(*) AS n FROM admin_users");
+  return Number(row?.n ?? 0);
 }
 
-export function deleteAdmin(id: number) {
-  if (countAdmins() <= 1) throw new Error("You can't remove the last admin.");
-  getDb().prepare("DELETE FROM admin_users WHERE id = ?").run(id);
+export async function deleteAdmin(id: number) {
+  if ((await countAdmins()) <= 1) throw new Error("You can't remove the last admin.");
+  // Sessions go too (explicitly: hosted databases may not enforce ON DELETE CASCADE).
+  await (
+    await getDb()
+  ).transaction([
+    { sql: "DELETE FROM sessions WHERE user_id = ?", args: [id] },
+    { sql: "DELETE FROM admin_users WHERE id = ?", args: [id] },
+  ]);
 }
 
 export async function setAdminPassword(id: number, password: string) {
   const problem = checkPasswordRules(password);
   if (problem) throw new Error(problem);
-  const db = getDb();
-  db.prepare("UPDATE admin_users SET password_hash = ? WHERE id = ?").run(
-    await hashPassword(password),
-    id,
-  );
+  const hash = await hashPassword(password);
   // Sign out every other device after a password change.
-  db.prepare("DELETE FROM sessions WHERE user_id = ?").run(id);
+  await (
+    await getDb()
+  ).transaction([
+    { sql: "UPDATE admin_users SET password_hash = ? WHERE id = ?", args: [hash, id] },
+    { sql: "DELETE FROM sessions WHERE user_id = ?", args: [id] },
+  ]);
 }
 
 /** Returns the user when the email and password match, otherwise null. */
 export async function authenticate(email: string, password: string) {
-  const row = getDb()
-    .prepare("SELECT id, email, created_at, password_hash FROM admin_users WHERE email = ?")
-    .get(normalizeEmail(email)) as (AdminUser & { password_hash: string }) | undefined;
+  const row = await (
+    await getDb()
+  ).get<AdminUser & { password_hash: string }>(
+    "SELECT id, email, created_at, password_hash FROM admin_users WHERE email = ?",
+    normalizeEmail(email),
+  );
   // Hash anyway when the email is unknown, so response time doesn't reveal which emails exist.
   const ok = await verifyPassword(password, row?.password_hash ?? DUMMY_HASH);
   if (!row || !ok) return null;
@@ -89,36 +104,42 @@ export async function authenticate(email: string, password: string) {
 
 const DUMMY_HASH = `scrypt$${"00".repeat(16)}$${"00".repeat(64)}`;
 
-export function createSession(userId: number, now = Date.now()) {
+export async function createSession(userId: number, now = Date.now()) {
   const id = randomBytes(32).toString("hex");
   const expiresAt = now + SESSION_DAYS * 24 * 60 * 60 * 1000;
-  const db = getDb();
-  db.prepare("DELETE FROM sessions WHERE expires_at < ?").run(now);
-  db.prepare("INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)").run(
-    id,
-    userId,
-    expiresAt,
-  );
+  await (
+    await getDb()
+  ).transaction([
+    { sql: "DELETE FROM sessions WHERE expires_at < ?", args: [now] },
+    {
+      sql: "INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)",
+      args: [id, userId, expiresAt],
+    },
+  ]);
   return { id, expiresAt };
 }
 
-export function userForSession(sessionId: string | undefined, now = Date.now()) {
+export async function userForSession(sessionId: string | undefined, now = Date.now()) {
   if (!sessionId || !/^[0-9a-f]{64}$/.test(sessionId)) return null;
-  const row = getDb()
-    .prepare(
-      `SELECT u.id, u.email, u.created_at, s.expires_at FROM sessions s
+  const row = await (
+    await getDb()
+  ).get<AdminUser & { expires_at: number }>(
+    `SELECT u.id, u.email, u.created_at, s.expires_at FROM sessions s
        JOIN admin_users u ON u.id = s.user_id WHERE s.id = ?`,
-    )
-    .get(sessionId) as (AdminUser & { expires_at: number }) | undefined;
-  if (!row || row.expires_at < now) return null;
+    sessionId,
+  );
+  if (!row || Number(row.expires_at) < now) return null;
   return { id: row.id, email: row.email, created_at: row.created_at } satisfies AdminUser;
 }
 
-export function deleteSession(sessionId: string) {
-  getDb().prepare("DELETE FROM sessions WHERE id = ?").run(sessionId);
+export async function deleteSession(sessionId: string) {
+  await (await getDb()).run("DELETE FROM sessions WHERE id = ?", sessionId);
 }
 
-/** Simple in-memory fixed-window limiter (per process), keyed by e.g. IP. */
+/**
+ * Simple in-memory fixed-window limiter, keyed by e.g. IP. Per server instance: on Vercel
+ * each instance counts separately, so it slows abuse rather than capping it exactly.
+ */
 export function createRateLimiter(limit: number, windowMs: number) {
   const hits = new Map<string, { count: number; start: number }>();
   return {
