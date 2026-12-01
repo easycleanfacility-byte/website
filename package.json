@@ -16,8 +16,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "start": "node --disable-warning=ExperimentalWarning .output/server/index.mjs",
-    "admin:create": "node --disable-warning=ExperimentalWarning scripts/create-admin.ts"
+    "start": "node --disable-warning=ExperimentalWarning .output/server/index.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1",

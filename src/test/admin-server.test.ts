@@ -4,17 +4,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import type { ReadableStream as WebReadableStream } from "node:stream/web";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  adminLogin,
   authenticate,
-  createAdmin,
   createRateLimiter,
   createSession,
-  deleteAdmin,
-  hashPassword,
-  setAdminPassword,
   userForSession,
-  verifyPassword,
   SESSION_DAYS,
 } from "@/server/auth";
 import { closeDb, Db, getDb } from "@/server/db";
@@ -71,40 +67,53 @@ afterAll(async () => {
 const stream = (bytes: Buffer) =>
   Readable.toWeb(Readable.from([bytes])) as unknown as WebReadableStream<Uint8Array>;
 
-describe("admin accounts and sessions", () => {
-  it("hashes and verifies passwords", async () => {
-    const hash = await hashPassword("correct horse battery");
-    expect(hash).toMatch(/^scrypt\$/);
-    expect(await verifyPassword("correct horse battery", hash)).toBe(true);
-    expect(await verifyPassword("wrong", hash)).toBe(false);
-    expect(await verifyPassword("x", "garbage")).toBe(false);
+describe("the admin login and sessions", () => {
+  const saved = { email: process.env["ADMIN_EMAIL"], password: process.env["ADMIN_PASSWORD"] };
+  const restore = () => {
+    for (const [name, value] of [
+      ["ADMIN_EMAIL", saved.email],
+      ["ADMIN_PASSWORD", saved.password],
+    ] as const) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  };
+  beforeEach(() => {
+    process.env["ADMIN_EMAIL"] = "Owner@ECFS.test";
+    process.env["ADMIN_PASSWORD"] = "a-long-password";
   });
+  afterEach(restore);
 
-  it("creates admins, signs in case-insensitively and refuses short passwords", async () => {
-    await expect(createAdmin("a@ecfs.test", "short")).rejects.toThrow(/at least 10/);
-    const id = await createAdmin("Owner@ECFS.test", "a-long-password");
-    expect(await authenticate("owner@ecfs.test", "a-long-password")).toMatchObject({ id });
+  it("accepts only the configured login, with the email in any case", async () => {
+    expect(adminLogin()).toEqual({ email: "owner@ecfs.test", password: "a-long-password" });
+    expect(await authenticate(" owner@ecfs.TEST ", "a-long-password")).toMatchObject({
+      email: "owner@ecfs.test",
+    });
     expect(await authenticate("owner@ecfs.test", "wrong-password")).toBeNull();
+    expect(await authenticate("owner@ecfs.test", "A-LONG-PASSWORD")).toBeNull();
     expect(await authenticate("nobody@ecfs.test", "a-long-password")).toBeNull();
   });
 
-  it("expires sessions and ends them on password change", async () => {
-    const id = (await authenticate("owner@ecfs.test", "a-long-password"))!.id;
-    const now = Date.now();
-    const session = await createSession(id, now);
-    expect((await userForSession(session.id, now))?.id).toBe(id);
-    expect(await userForSession(session.id, now + (SESSION_DAYS + 1) * 86_400_000)).toBeNull();
-    expect(await userForSession("not-a-session")).toBeNull();
-    await setAdminPassword(id, "another-long-password");
-    expect(await userForSession(session.id)).toBeNull();
+  it("refuses every sign-in when no login is configured", async () => {
+    delete process.env["ADMIN_EMAIL"];
+    delete process.env["ADMIN_PASSWORD"];
+    expect(adminLogin()).toBeNull();
+    expect(await authenticate("", "")).toBeNull();
+    expect(await userForSession(`${Date.now() + 1000}.${"0".repeat(64)}`)).toBeNull();
   });
 
-  it("never removes the last admin, and removing an admin ends their sessions", async () => {
-    await expect(deleteAdmin(1)).rejects.toThrow(/last admin/);
-    const other = await createAdmin("second@ecfs.test", "a-long-password");
-    const session = await createSession(other);
-    await deleteAdmin(other);
-    expect(await userForSession(session.id)).toBeNull();
+  it("signs sessions, expires them and ends them when the password changes", async () => {
+    const now = Date.now();
+    const session = await createSession(1, now);
+    expect((await userForSession(session.id, now))?.email).toBe("owner@ecfs.test");
+    expect(await userForSession(session.id, now + (SESSION_DAYS + 1) * 86_400_000)).toBeNull();
+    expect(await userForSession("not-a-session")).toBeNull();
+    // A forged expiry or signature is refused.
+    const [, signature] = session.id.split(".");
+    expect(await userForSession(`${session.expiresAt + 86_400_000}.${signature}`, now)).toBeNull();
+    expect(await userForSession(`${session.expiresAt}.${"0".repeat(64)}`, now)).toBeNull();
+    process.env["ADMIN_PASSWORD"] = "a-new-long-password";
+    expect(await userForSession(session.id, now)).toBeNull();
   });
 
   it("rate-limits by key within a window", () => {

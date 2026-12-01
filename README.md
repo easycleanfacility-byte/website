@@ -12,16 +12,18 @@ npm install
 npm run dev          # http://localhost:8080
 ```
 
-### Create an admin account
+### The admin login
+
+The panel has one login, set in `.env` (locally) and in Vercel's Environment Variables
+(live). It is kept out of the code because the repository is public:
 
 ```sh
-npm run admin:create -- you@company.in
+ADMIN_EMAIL=you@company.in
+ADMIN_PASSWORD=a-long-password
 ```
 
-It asks for a password (at least 10 characters). Run it again with the same email to reset
-a forgotten password. Then sign in at `/admin`. More admins can be added from the panel.
-It uses the same database as the site: the hosted one when `TURSO_DATABASE_URL` is set (in
-`.env` or the shell), otherwise the local file.
+Sign in at `/admin`. To change the password, change `ADMIN_PASSWORD` and redeploy (or restart
+locally); every device is then signed out.
 
 ## The admin panel
 
@@ -32,7 +34,7 @@ It uses the same database as the site: the hosted one when `TURSO_DATABASE_URL` 
 | Blog            | Write, edit, unpublish or delete posts, with a cover image                                                                                   |
 | Page content    | Edit the home page, services, industries and service-area pages, FAQs, reviews, site photos and videos. "Restore original" undoes your edits |
 | Images & videos | Upload JPG/PNG/WebP images (8 MB) and MP4/WebM videos (150 MB)                                                                               |
-| Admins          | Add or remove admins, change your password                                                                                                   |
+| Login & email   | Shows the admin login and the enquiry email settings, with a test email button                                                               |
 
 ## Hosting on Vercel
 
@@ -55,10 +57,8 @@ One-time setup:
 3. **Redeploy** (Deployments → ⋯ → Redeploy). The build writes `.vercel/output`, which Vercel
    deploys directly; no output-directory setting is needed. The tables are created on the
    first request.
-4. **Create the first admin** from your computer, pointing at the hosted database: put
-   `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in `.env`, then run
-   `npm run admin:create -- you@company.in`. Remove them from `.env` afterwards to go back
-   to the local database.
+4. **Admin login:** add `ADMIN_EMAIL` and `ADMIN_PASSWORD` as environment variables, then
+   redeploy and sign in at `/admin`.
 
 How it works: uploads go from the admin's browser straight to Blob (Vercel functions accept
 at most 4.5 MB per request), then the server checks the stored file and records it. Each
