@@ -35,8 +35,11 @@ function AdminLogin() {
       }
       await router.invalidate();
       await router.navigate({ to: "/admin" });
-    } catch {
-      setError("Check the email and password and try again.");
+    } catch (error) {
+      // Wrong passwords come back as result.error above; this is the server failing
+      // (e.g. the database isn't reachable), so don't send people back to their password.
+      console.error("Sign-in failed", error);
+      setError("Sign-in isn't working right now (server error). Please try again in a minute.");
     } finally {
       setBusy(false);
     }
