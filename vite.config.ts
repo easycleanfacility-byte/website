@@ -9,6 +9,16 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { nitro } from "nitro/vite";
 import viteReact from "@vitejs/plugin-react";
 
+/**
+ * NITRO_PRESET wins (vercel.json's build command sets it to "vercel"); otherwise Vercel's own
+ * build variables, otherwise a Node server.
+ */
+function buildTarget() {
+  const env = process.env;
+  if (env["NITRO_PRESET"]) return env["NITRO_PRESET"];
+  return env["VERCEL"] || env["VERCEL_ENV"] || env["NOW_BUILDER"] ? "vercel" : "node-server";
+}
+
 export default defineConfig(({ command }) => ({
   plugins: [
     tailwindcss(),
@@ -22,9 +32,7 @@ export default defineConfig(({ command }) => ({
         client: { files: ["**/server/**"], specifiers: ["server-only"] },
       },
     }),
-    ...(command === "build"
-      ? [nitro({ preset: process.env["VERCEL"] ? "vercel" : "node-server" })]
-      : []),
+    ...(command === "build" ? [nitro({ preset: buildTarget() })] : []),
     viteReact(),
   ],
   // One year for the server and browser bundles, so year-based copy (footer,
