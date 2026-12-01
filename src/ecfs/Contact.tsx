@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { ArrowUpRight, Clock3, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { company, secondary, services } from "./content";
 import { enquiryInput, enquiryUrl } from "./enquiry";
 import { submitEnquiry } from "./enquiry.functions";
@@ -97,15 +97,6 @@ export function Contact() {
                   </span>
                 </a>
               ))}
-            </div>
-            <div className="mt-3 flex items-start gap-3.5 rounded-[1.25rem] border bg-secondary/60 p-4">
-              <span className="icon-chip bg-card">
-                <Clock3 size={19} aria-hidden="true" />
-              </span>
-              <p className="text-sm">
-                <span className="block font-bold">24/7 response</span>
-                <span className="text-muted-foreground">For contracted clients</span>
-              </p>
             </div>
           </div>
           <form

@@ -75,12 +75,12 @@ export function Hero() {
               {homeCopy.heroVideoButton}
             </button>
           </div>
-          <ul className="mt-10 grid grid-cols-2 gap-2 sm:gap-3 md:mt-14 lg:grid-cols-5">
+          <ul className="mt-10 grid grid-cols-2 gap-2 sm:gap-3 md:mt-14 lg:grid-cols-4">
             {trust.map(({ icon: Icon, top, low }, i) => (
               <li
                 key={top}
                 style={delay(1000 + i * 90)}
-                className={`hero-in glass flex items-center gap-3 rounded-2xl p-3 transition-colors hover:bg-on-ink/20 sm:p-4 ${i === trust.length - 1 ? "col-span-2 lg:col-span-1" : ""}`}
+                className="hero-in glass flex items-center gap-3 rounded-2xl p-3 transition-colors hover:bg-on-ink/20 sm:p-4"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-on-ink/15">
                   <Icon size={18} aria-hidden="true" />

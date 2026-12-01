@@ -2,7 +2,6 @@ import {
   Building2,
   Sparkles,
   PanelsTopLeft,
-  Zap,
   HardHat,
   ShieldCheck,
   UsersRound,
@@ -289,8 +288,7 @@ export const trust = [
   { icon: Clock3, top: "Since 2018", low: "Operating since" },
   { icon: MapPinned, top: company.coverage.label, low: "Service coverage" },
   { icon: UsersRound, top: "Trained & verified", low: "Workforce" },
-  { icon: ClipboardCheck, top: "100% compliant", low: "PF · ESIC · GST" },
-  { icon: Zap, top: "24/7 response", low: "Contracted clients" },
+  { icon: ClipboardCheck, top: "100% compliance company", low: "PF · ESIC · GST" },
 ];
 export const differentiators = [
   [

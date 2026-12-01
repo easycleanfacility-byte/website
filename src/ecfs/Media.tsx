@@ -138,9 +138,6 @@ export function VideoShowcase({
             <h2 className="section-title">{title}</h2>
             <p className="section-lead mt-4 max-w-xl">{lead}</p>
           </div>
-          <button type="button" className="btn-pill btn-primary" onClick={() => open(0)}>
-            <Play size={16} className="fill-current" aria-hidden="true" /> Watch the showreel
-          </button>
         </div>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 lg:gap-5">
           {showreel.map((clip, i) => (
