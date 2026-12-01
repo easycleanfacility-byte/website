@@ -1,83 +1,136 @@
 // The one admin login and its sessions. Pure logic (no request access) so it can be unit
 // tested; the cookie side lives in session.ts.
 //
-// The login is fixed: ADMIN_EMAIL and ADMIN_PASSWORD, set in the hosting settings (Vercel →
-// Settings → Environment Variables) and in .env locally. It is deliberately not written in
-// the code, because the repository is public.
+// The login is built in: BUILT_IN_LOGIN below holds the email and a fingerprint of the
+// password, never the password itself (the repository is public). The fingerprint is a slow
+// scrypt hash, so it can check a password but can't be turned back into one. To change the
+// built-in password, run `npm run admin:password` and paste its output over BUILT_IN_LOGIN.
 //
-// Sessions are signed cookies, so signing in needs no database. The signing key is derived
-// from the login itself (plus ADMIN_SESSION_SECRET, if set): changing the password signs out
-// every device.
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+// ADMIN_EMAIL and ADMIN_PASSWORD, when both are set in the hosting settings (or .env), replace
+// the built-in login.
+//
+// Sessions are cookies, so signing in needs no database. A session holds a secret derived from
+// the password, so changing the password signs out every device.
+import { createHash, createHmac, scrypt, timingSafeEqual } from "node:crypto";
 import "./env.ts";
 
 export const SESSION_DAYS = 7;
 
 export type AdminUser = { id: number; email: string; created_at: string };
 
+/** The built-in login. Replace with the output of `npm run admin:password`. */
+let BUILT_IN_LOGIN = {
+  email: "info@easycleanfacility.in",
+  salt: "16158e5c73c1c719594168f0a20b3e85",
+  check: "3922cd2167156154449b8c7d755fcbc64d35280399673b53cdc662ddf56d550c",
+};
+
+/** Test hook: swap the built-in login (tests make their own, so no password sits in the repo). */
+export function setBuiltInLoginForTests(login: typeof BUILT_IN_LOGIN) {
+  BUILT_IN_LOGIN = login;
+}
+
 export function normalizeEmail(email: string) {
   return email.trim().toLowerCase();
 }
 
-/** The configured login, or null when ADMIN_EMAIL / ADMIN_PASSWORD aren't set. */
-export function adminLogin() {
+type Login =
+  | { kind: "settings"; email: string; password: string }
+  | { kind: "built-in"; email: string; salt: string; check: string };
+
+/** The login in use: the ADMIN_EMAIL / ADMIN_PASSWORD settings if both are set, else built in. */
+export function adminLogin(): Login {
   const email = process.env["ADMIN_EMAIL"]?.trim();
   const password = process.env["ADMIN_PASSWORD"];
-  return email && password ? { email: normalizeEmail(email), password } : null;
+  if (email && password) return { kind: "settings", email: normalizeEmail(email), password };
+  return { kind: "built-in", ...BUILT_IN_LOGIN, email: normalizeEmail(BUILT_IN_LOGIN.email) };
 }
 
 const admin = (email: string): AdminUser => ({ id: 1, email, created_at: "" });
 
-const digest = (text: string) => createHash("sha256").update(text).digest();
+const sha256 = (data: string | Buffer) => createHash("sha256").update(data).digest();
 
 /** Compares in constant time, so response timing doesn't reveal how close a guess was. */
-function same(a: string, b: string) {
-  return timingSafeEqual(digest(a), digest(b));
+function same(a: string | Buffer, b: string | Buffer) {
+  return timingSafeEqual(sha256(a), sha256(b));
 }
 
-/** Returns the admin when the email and password match the configured login, otherwise null. */
+function scryptKey(password: string, saltHex: string) {
+  return new Promise<Buffer>((resolve, reject) =>
+    scrypt(
+      password,
+      Buffer.from(saltHex, "hex"),
+      32,
+      { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 },
+      (error, key) => (error ? reject(error) : resolve(key)),
+    ),
+  );
+}
+
+/**
+ * The session secret for a password: only someone who knows the password can produce it,
+ * and the code keeps just its SHA-256 (the `check`).
+ */
+async function sessionSecret(password: string, saltHex: string) {
+  return createHmac("sha256", await scryptKey(password, saltHex))
+    .update("ecfs-admin-session")
+    .digest();
+}
+
+/** Builds a BUILT_IN_LOGIN value for an email and password (used by `npm run admin:password`). */
+export async function fingerprint(email: string, password: string, saltHex: string) {
+  const check = sha256(await sessionSecret(password, saltHex)).toString("hex");
+  return { email: normalizeEmail(email), salt: saltHex, check };
+}
+
+/** Returns the admin when the email and password match the login, otherwise null. */
 export async function authenticate(email: string, password: string) {
   const login = adminLogin();
-  if (!login) {
-    console.error("Admin login isn't set up: add ADMIN_EMAIL and ADMIN_PASSWORD.");
-    return null;
-  }
   const emailOk = same(normalizeEmail(email), login.email);
-  const passwordOk = same(password, login.password);
+  let passwordOk: boolean;
+  if (login.kind === "settings") passwordOk = same(password, login.password);
+  else {
+    const secret = await sessionSecret(password, login.salt);
+    passwordOk = timingSafeEqual(sha256(secret), Buffer.from(login.check, "hex"));
+  }
   return emailOk && passwordOk ? admin(login.email) : null;
 }
 
-function signingKey(login: { email: string; password: string }) {
+function settingsSignature(login: { email: string; password: string }, expiresAt: number) {
   const extra = process.env["ADMIN_SESSION_SECRET"] ?? "";
-  return digest(`ecfs-admin-session|${login.email}|${login.password}|${extra}`);
+  const key = sha256(`ecfs-admin-session|${login.email}|${login.password}|${extra}`);
+  return createHmac("sha256", key).update(`${login.email}|${expiresAt}`).digest("hex");
 }
 
-function sign(login: { email: string; password: string }, expiresAt: number) {
-  return createHmac("sha256", signingKey(login))
-    .update(`${login.email}|${expiresAt}`)
-    .digest("hex");
-}
-
-/** A signed session token: "<expiry ms>.<signature>". */
-export async function createSession(_userId: number, now = Date.now()) {
+/**
+ * A session token "<expiry ms>.<64 hex>", made right after a successful sign-in with that
+ * password. Settings login: an HMAC signature. Built-in login: the session secret.
+ */
+export async function createSession(password: string, now = Date.now()) {
   const login = adminLogin();
-  if (!login) throw new Error("Admin login isn't set up.");
   const expiresAt = now + SESSION_DAYS * 24 * 60 * 60 * 1000;
-  return { id: `${expiresAt}.${sign(login, expiresAt)}`, expiresAt };
+  const proof =
+    login.kind === "settings"
+      ? settingsSignature(login, expiresAt)
+      : (await sessionSecret(password, login.salt)).toString("hex");
+  return { id: `${expiresAt}.${proof}`, expiresAt };
 }
 
 export async function userForSession(token: string | undefined, now = Date.now()) {
   const login = adminLogin();
   const match = token?.match(/^(\d{10,16})\.([0-9a-f]{64})$/);
-  if (!login || !match) return null;
+  if (!match) return null;
   const expiresAt = Number(match[1]);
   if (expiresAt < now) return null;
-  const expected = Buffer.from(sign(login, expiresAt), "hex");
   const given = Buffer.from(match[2]!, "hex");
-  return timingSafeEqual(expected, given) ? admin(login.email) : null;
+  const ok =
+    login.kind === "settings"
+      ? timingSafeEqual(Buffer.from(settingsSignature(login, expiresAt), "hex"), given)
+      : timingSafeEqual(sha256(given), Buffer.from(login.check, "hex"));
+  return ok ? admin(login.email) : null;
 }
 
-/** Signed sessions have nothing stored server-side; signing out removes the cookie. */
+/** Sessions have nothing stored server-side; signing out removes the cookie. */
 export async function deleteSession(_token: string) {}
 
 /**

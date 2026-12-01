@@ -16,14 +16,8 @@ const loginInput = z.object({
 export const login = createServerFn({ method: "POST" })
   .validator((input: unknown) => loginInput.parse(input))
   .handler(async ({ data }) => {
-    const { adminLogin, authenticate, loginLimiter } = await import("@/server/auth");
+    const { authenticate, loginLimiter } = await import("@/server/auth");
     const { clientIp, startSession } = await import("@/server/session");
-    if (!adminLogin()) {
-      return {
-        ok: false as const,
-        error: "The admin login isn't set up yet: add ADMIN_EMAIL and ADMIN_PASSWORD.",
-      };
-    }
     const ip = clientIp();
     if (loginLimiter.blocked(ip)) {
       return { ok: false as const, error: "Too many attempts. Try again in 15 minutes." };
@@ -34,7 +28,7 @@ export const login = createServerFn({ method: "POST" })
       return { ok: false as const, error: "Email or password is incorrect." };
     }
     loginLimiter.reset(ip);
-    await startSession(user.id);
+    await startSession(data.password);
     return { ok: true as const };
   });
 

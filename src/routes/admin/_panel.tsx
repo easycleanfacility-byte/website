@@ -1,4 +1,11 @@
-import { createFileRoute, Link, Outlet, redirect, useRouter } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Link,
+  Outlet,
+  redirect,
+  useRouter,
+  type ErrorComponentProps,
+} from "@tanstack/react-router";
 import {
   ExternalLink,
   FileText,
@@ -20,7 +27,44 @@ export const Route = createFileRoute("/admin/_panel")({
     return { admin };
   },
   component: AdminLayout,
+  errorComponent: AdminError,
 });
+
+/** Shown when an admin page fails to load, most often because the database isn't connected. */
+function AdminError({ error, reset }: ErrorComponentProps) {
+  const message = error instanceof Error ? error.message : String(error);
+  const noDatabase = /database|TURSO|libsql|SQLITE|fetch failed/i.test(message);
+  return (
+    <main className="grid min-h-screen place-items-center bg-muted/40 px-4">
+      <div className="w-full max-w-lg space-y-4 rounded-2xl border bg-card p-8 shadow-sm">
+        <h1 className="text-xl font-semibold">
+          {noDatabase ? "The database isn't connected yet" : "This admin page didn't load"}
+        </h1>
+        {noDatabase ? (
+          <p className="text-sm text-muted-foreground">
+            You're signed in, but enquiries, blog posts, page edits and uploads are saved in the
+            database, and the website can't reach it. In Vercel, open <strong>Storage</strong>,
+            connect a <strong>Turso</strong> database (and a public <strong>Blob</strong> store for
+            uploads) to this project, then redeploy.
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">{message}</p>
+        )}
+        <div className="flex flex-wrap gap-2 text-sm">
+          <button type="button" onClick={reset} className="rounded-lg border px-3 py-2">
+            Try again
+          </button>
+          <Link to="/admin/users" className="rounded-lg border px-3 py-2">
+            Login & email
+          </Link>
+          <a href="/" className="rounded-lg border px-3 py-2">
+            View website
+          </a>
+        </div>
+      </div>
+    </main>
+  );
+}
 
 const nav = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },

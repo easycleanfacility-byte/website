@@ -41,10 +41,9 @@ function LoginAndEmail() {
             This panel has one login: <strong>{admin?.email}</strong>.
           </p>
           <p className="mt-3 text-sm text-muted-foreground">
-            The email and password are kept in the website&apos;s settings, not in this panel. To
-            change the password, update <code>ADMIN_PASSWORD</code> in Vercel (Settings →
-            Environment Variables) and redeploy. Every device is then signed out and signs in with
-            the new password.
+            The login is built into the website. To change the password, a developer runs{" "}
+            <code>npm run admin:password</code> and publishes the update; every device is then
+            signed out.
           </p>
         </Panel>
         <Panel>

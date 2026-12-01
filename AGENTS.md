@@ -14,9 +14,10 @@
 - **Server functions.** Admin server functions live in `src/ecfs/admin/*.functions.ts`,
   use the `requireAdmin` middleware, and import `@/server/*` only inside handlers.
 - **Secrets.** Never commit `.env` or the `data/` folder.
-- **Admin login.** There is exactly one admin login, read from `ADMIN_EMAIL` and
-  `ADMIN_PASSWORD` (`src/server/auth.ts`); sessions are signed cookies, not database rows.
-  Never write credentials into the code: the repository is public.
+- **Admin login.** There is exactly one admin login, built in as `BUILT_IN_LOGIN` in
+  `src/server/auth.ts`: the email plus a scrypt fingerprint of the password (change it with
+  `npm run admin:password`). `ADMIN_EMAIL`/`ADMIN_PASSWORD` override it. Sessions are cookies,
+  not database rows. Never write a plain password into the code: the repository is public.
 
 - Keep the ECFS landing page and detail routes server-rendered; load visual enhancements (such as the GSAP scroll parallax) client-only after hydration, so they never block access to page content and the page still reads correctly without them.
 - Share service, sector, location, and FAQ data between visible pages and structured metadata to prevent content drift.

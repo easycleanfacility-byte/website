@@ -10,6 +10,8 @@ import {
   authenticate,
   createRateLimiter,
   createSession,
+  fingerprint,
+  setBuiltInLoginForTests,
   userForSession,
   SESSION_DAYS,
 } from "@/server/auth";
@@ -69,50 +71,69 @@ const stream = (bytes: Buffer) =>
 
 describe("the admin login and sessions", () => {
   const saved = { email: process.env["ADMIN_EMAIL"], password: process.env["ADMIN_PASSWORD"] };
-  const restore = () => {
-    for (const [name, value] of [
-      ["ADMIN_EMAIL", saved.email],
-      ["ADMIN_PASSWORD", saved.password],
-    ] as const) {
-      if (value === undefined) delete process.env[name];
-      else process.env[name] = value;
-    }
+  const clearSettings = () => {
+    delete process.env["ADMIN_EMAIL"];
+    delete process.env["ADMIN_PASSWORD"];
   };
-  beforeEach(() => {
-    process.env["ADMIN_EMAIL"] = "Owner@ECFS.test";
-    process.env["ADMIN_PASSWORD"] = "a-long-password";
+  let original: ReturnType<typeof adminLogin>;
+  beforeAll(() => {
+    original = adminLogin();
   });
-  afterEach(restore);
+  beforeEach(clearSettings);
+  afterEach(() => {
+    clearSettings();
+    if (saved.email !== undefined) process.env["ADMIN_EMAIL"] = saved.email;
+    if (saved.password !== undefined) process.env["ADMIN_PASSWORD"] = saved.password;
+    if (original.kind === "built-in") setBuiltInLoginForTests(original);
+  });
 
-  it("accepts only the configured login, with the email in any case", async () => {
-    expect(adminLogin()).toEqual({ email: "owner@ecfs.test", password: "a-long-password" });
+  it("ships a built-in login that stores no password, only a fingerprint", () => {
+    const login = adminLogin();
+    expect(login).toMatchObject({ kind: "built-in", email: "info@easycleanfacility.in" });
+    expect(login).not.toHaveProperty("password");
+  });
+
+  it("checks the built-in login, with the email in any case", async () => {
+    setBuiltInLoginForTests(
+      await fingerprint("Owner@ECFS.test", "a-long-password", "00112233445566778899aabbccddeeff"),
+    );
     expect(await authenticate(" owner@ecfs.TEST ", "a-long-password")).toMatchObject({
       email: "owner@ecfs.test",
     });
     expect(await authenticate("owner@ecfs.test", "wrong-password")).toBeNull();
-    expect(await authenticate("owner@ecfs.test", "A-LONG-PASSWORD")).toBeNull();
     expect(await authenticate("nobody@ecfs.test", "a-long-password")).toBeNull();
-  });
 
-  it("refuses every sign-in when no login is configured", async () => {
-    delete process.env["ADMIN_EMAIL"];
-    delete process.env["ADMIN_PASSWORD"];
-    expect(adminLogin()).toBeNull();
-    expect(await authenticate("", "")).toBeNull();
-    expect(await userForSession(`${Date.now() + 1000}.${"0".repeat(64)}`)).toBeNull();
-  });
-
-  it("signs sessions, expires them and ends them when the password changes", async () => {
     const now = Date.now();
-    const session = await createSession(1, now);
+    const session = await createSession("a-long-password", now);
     expect((await userForSession(session.id, now))?.email).toBe("owner@ecfs.test");
     expect(await userForSession(session.id, now + (SESSION_DAYS + 1) * 86_400_000)).toBeNull();
+    expect(await userForSession(`${session.expiresAt}.${"0".repeat(64)}`, now)).toBeNull();
+    // A new password signs out every device.
+    setBuiltInLoginForTests(
+      await fingerprint("owner@ecfs.test", "another-password", "ffeeddccbbaa99887766554433221100"),
+    );
+    expect(await userForSession(session.id, now)).toBeNull();
+  });
+
+  it("uses ADMIN_EMAIL / ADMIN_PASSWORD instead, when both are set", async () => {
+    process.env["ADMIN_EMAIL"] = "Settings@ECFS.test";
+    process.env["ADMIN_PASSWORD"] = "settings-password";
+    expect(adminLogin()).toEqual({
+      kind: "settings",
+      email: "settings@ecfs.test",
+      password: "settings-password",
+    });
+    expect(await authenticate("settings@ecfs.test", "settings-password")).not.toBeNull();
+    expect(await authenticate("settings@ecfs.test", "SETTINGS-PASSWORD")).toBeNull();
+
+    const now = Date.now();
+    const session = await createSession("settings-password", now);
+    expect((await userForSession(session.id, now))?.email).toBe("settings@ecfs.test");
     expect(await userForSession("not-a-session")).toBeNull();
-    // A forged expiry or signature is refused.
+    // A forged expiry is refused.
     const [, signature] = session.id.split(".");
     expect(await userForSession(`${session.expiresAt + 86_400_000}.${signature}`, now)).toBeNull();
-    expect(await userForSession(`${session.expiresAt}.${"0".repeat(64)}`, now)).toBeNull();
-    process.env["ADMIN_PASSWORD"] = "a-new-long-password";
+    process.env["ADMIN_PASSWORD"] = "a-new-password";
     expect(await userForSession(session.id, now)).toBeNull();
   });
 

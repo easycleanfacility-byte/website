@@ -16,7 +16,8 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "start": "node --disable-warning=ExperimentalWarning .output/server/index.mjs"
+    "start": "node --disable-warning=ExperimentalWarning .output/server/index.mjs",
+    "admin:password": "node --disable-warning=ExperimentalWarning scripts/admin-password.ts"
   },
   "overrides": {
     "rolldown": "1.2.1",

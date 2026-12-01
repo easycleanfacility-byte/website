@@ -8,8 +8,9 @@ export function currentAdmin() {
   return userForSession(getCookie(SESSION_COOKIE));
 }
 
-export async function startSession(userId: number) {
-  const { id } = await createSession(userId);
+/** Call right after a successful sign-in, with the password that was just checked. */
+export async function startSession(password: string) {
+  const { id } = await createSession(password);
   setCookie(SESSION_COOKIE, id, {
     httpOnly: true,
     sameSite: "lax",

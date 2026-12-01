@@ -14,16 +14,19 @@ npm run dev          # http://localhost:8080
 
 ### The admin login
 
-The panel has one login, set in `.env` (locally) and in Vercel's Environment Variables
-(live). It is kept out of the code because the repository is public:
+The panel has one login, built into the code: `src/server/auth.ts` (`BUILT_IN_LOGIN`) holds
+the email and a scrypt fingerprint of the password, never the password itself (the
+repository is public). Sign in at `/admin`; no setup is needed.
+
+To change the password:
 
 ```sh
-ADMIN_EMAIL=you@company.in
-ADMIN_PASSWORD=a-long-password
+npm run admin:password -- you@company.in
 ```
 
-Sign in at `/admin`. To change the password, change `ADMIN_PASSWORD` and redeploy (or restart
-locally); every device is then signed out.
+Paste what it prints over `BUILT_IN_LOGIN`, then commit and push. Every device is signed out.
+Setting both `ADMIN_EMAIL` and `ADMIN_PASSWORD` (in `.env` or Vercel) overrides the built-in
+login.
 
 ## The admin panel
 
@@ -57,8 +60,7 @@ One-time setup:
 3. **Redeploy** (Deployments → ⋯ → Redeploy). The build writes `.vercel/output`, which Vercel
    deploys directly; no output-directory setting is needed. The tables are created on the
    first request.
-4. **Admin login:** add `ADMIN_EMAIL` and `ADMIN_PASSWORD` as environment variables, then
-   redeploy and sign in at `/admin`.
+4. **Sign in** at `/admin` with the built-in login.
 
 How it works: uploads go from the admin's browser straight to Blob (Vercel functions accept
 at most 4.5 MB per request), then the server checks the stored file and records it. Each
