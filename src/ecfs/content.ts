@@ -60,16 +60,16 @@ export const companyProfile = {
 export const managingDirector = {
   name: "Mr. Prafulla Behera",
   role: "Managing Director",
-  heading: "From the Managing Director",
+  heading: "Leading with people, safety and service",
   bio: [
-    "Mr. Behera’s leadership philosophy centres on empowering teams with the skills and resources they need to deliver exceptional results, while maintaining the highest standards of safety and environmental responsibility.",
-    "Under his leadership, ECFS has grown into a reputable provider of integrated facility management, serving clients across multiple industry verticals.",
-    "His approach emphasises long-term relationships built on consistent service quality and a commitment to client satisfaction.",
+    "Mr. Prafulla Behera leads ECFS on a clear conviction: facilities run best when the people who look after them are well trained, well equipped and well supervised. That conviction shapes how ECFS recruits, trains and manages every housekeeping, cleaning and support team it deploys, with workplace safety and environmental responsibility built into each site’s daily routine.",
+    "Under his leadership, ECFS has grown from its Ahmedabad headquarters and Bhubaneswar regional office into a trusted integrated facility management partner across India, delivering housekeeping, commercial cleaning, pest control, and manpower and payroll services for offices, factories, hospitals, schools, retail spaces and residential societies.",
+    "His focus is long-term partnerships rather than one-off contracts: clear service standards, supervised checklists, full statutory compliance and responsive account management, so clients receive the same dependable quality month after month.",
   ],
   pillars: [
-    [`${yearsOperating}+ years`, "Of service excellence"],
-    ["People-first", "Trained, disciplined teams"],
-    ["Quality-focused", "Consistent standards"],
+    [`${yearsOperating}+ years`, `Delivering facility services since ${company.since}`],
+    ["People-first", "Trained, verified and supervised teams"],
+    ["Quality-led", "Consistent standards on every site"],
   ],
 } as const;
 /**
