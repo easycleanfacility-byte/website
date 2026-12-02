@@ -21,8 +21,8 @@ export type AdminUser = { id: number; email: string; created_at: string };
 /** The built-in login. Replace with the output of `npm run admin:password`. */
 let BUILT_IN_LOGIN = {
   email: "info@easycleanfacility.in",
-  salt: "16158e5c73c1c719594168f0a20b3e85",
-  check: "3922cd2167156154449b8c7d755fcbc64d35280399673b53cdc662ddf56d550c",
+  salt: "6067881ec11121d44a9977b54662bca5",
+  check: "080eb00908df51349b151079abb90887bd654f91d732ac67ae8d874f117fbe01",
 };
 
 /** Test hook: swap the built-in login (tests make their own, so no password sits in the repo). */
