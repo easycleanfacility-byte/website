@@ -43,6 +43,5 @@ export const keyFacts: KeyFact[] = [
     ? [{ label: "Certifications", value: certifications.map((c) => c.name).join(", ") }]
     : []),
   { label: "Service guarantee", value: guarantee },
-  { label: "Response", value: "24/7 response for contracted clients" },
   { label: "Contact", value: `${company.phone} · ${company.email}` },
 ];

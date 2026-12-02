@@ -16,11 +16,29 @@ export function uploadsDir() {
   return join(dataDir(), "uploads");
 }
 
-/** The hosted database address, or null to use the local file. */
-function remoteDatabase() {
-  const url = (process.env["TURSO_DATABASE_URL"] ?? process.env["DATABASE_URL"])?.trim();
-  if (!url) return null;
-  const authToken = process.env["TURSO_AUTH_TOKEN"]?.trim();
+/**
+ * The hosted database address, or null to use the local file. TURSO_DATABASE_URL and
+ * TURSO_AUTH_TOKEN are preferred, but Vercel's Turso integration names its variables after a
+ * prefix chosen when connecting (e.g. STORAGE_URL / STORAGE_AUTH_TOKEN), so any variable holding
+ * a libsql:// address is found too, with the token that shares its prefix.
+ */
+export function remoteDatabase(env: NodeJS.ProcessEnv = process.env) {
+  const value = (name: string) => env[name]?.trim() || undefined;
+  let url = value("TURSO_DATABASE_URL") ?? value("DATABASE_URL");
+  let prefixes = ["TURSO", "TURSO_DATABASE", "DATABASE"];
+  if (!url) {
+    const name = Object.keys(env)
+      .sort()
+      .find((key) => /_URL$/.test(key) && /^libsql:\/\//i.test(value(key) ?? ""));
+    if (!name) return null;
+    url = value(name)!;
+    const prefix = name.replace(/(_DATABASE)?_URL$/, "");
+    prefixes = [prefix, `${prefix}_DATABASE`, ...prefixes];
+  }
+  const authToken = prefixes
+    .flatMap((p) => [`${p}_AUTH_TOKEN`, `${p}_TOKEN`])
+    .map(value)
+    .find(Boolean);
   return authToken ? { url, authToken } : { url };
 }
 
@@ -181,7 +199,7 @@ async function open(target: string): Promise<Db> {
   } else {
     if (process.env["VERCEL"]) {
       throw new Error(
-        "No database configured: set TURSO_DATABASE_URL and TURSO_AUTH_TOKEN in Vercel.",
+        "No database configured: connect a Turso database to this project in Vercel (Storage), or set TURSO_DATABASE_URL and TURSO_AUTH_TOKEN.",
       );
     }
     mkdirSync(uploadsDir(), { recursive: true });

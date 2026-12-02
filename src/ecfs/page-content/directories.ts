@@ -80,7 +80,7 @@ export const directoryContent: Record<
       ],
       [
         "Is facility support available outside office hours?",
-        "Yes, ECFS offers 24/7 on-call support to contracted clients at every location it serves. If a service issue is reported within 24 hours, ECFS re-services the area at no extra charge. For new enquiries, the team can be reached on +91 77900 42133 or at info@easycleanfacility.in.",
+        "Yes. Night, weekend and holiday shifts can be arranged under contract, and every contracted site has a named point of contact and a site supervisor. If a service issue is reported within 24 hours, ECFS re-services the area at no extra charge. For new enquiries, the team can be reached on +91 77900 42133 or at info@easycleanfacility.in.",
       ],
     ],
   },

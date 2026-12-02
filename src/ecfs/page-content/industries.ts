@@ -6,7 +6,7 @@ export const industryPageContent: Record<string, PageContent> = {
     overview: [
       "Offices and tech parks see heavy use for long hours. Workstations, meeting rooms, washrooms and pantries need attention many times a day, reception sets the first impression for every visitor, and an unstocked washroom or untidy pantry is noticed straight away. Many admin teams end up managing separate vendors for cleaning, pantry staff and front-office support, with no single view of who is responsible when something slips.",
       "ECFS brings these services under one contract. Trained housekeeping teams follow daily checklists for desks, common areas and washrooms, while pantry and front-office staff keep tea, coffee, visitor handling and mailroom tasks moving. Pest control can be scheduled under the same contract, so hygiene is managed alongside daily cleaning.",
-      "You get one point of contact, a site supervisor, agreed SLAs and a monthly report covering attendance, audits and open issues. Deep cleaning, carpet care and glass cleaning can be scheduled after hours or at weekends, so work carries on without disruption, and 24/7 on-call support is available for contracted clients.",
+      "You get one point of contact, a site supervisor, agreed SLAs and a monthly report covering attendance, audits and open issues. Deep cleaning, carpet care and glass cleaning can be scheduled after hours or at weekends, so work carries on without disruption.",
     ],
     included: [
       "Daily cleaning of workstations, cabins, meeting rooms and breakout areas",
@@ -74,7 +74,7 @@ export const industryPageContent: Record<string, PageContent> = {
     overview: [
       "Hospitals and clinics never close. Wards, OPDs, ICUs, operation theatre corridors and washrooms need frequent, disciplined cleaning, often between patients and at all hours. Staff must understand which areas carry higher risk, how cleaning differs between zones and how waste should move through the building, and gaps in attendance on a night shift can quickly affect patient care.",
       "ECFS provides trained housekeeping staff who work to your hospital’s infection-control protocols, using the zoning, colour coding, frequencies and products your infection-control team specifies. Patient rooms, nursing stations, waiting areas, corridors and washrooms are cleaned to written checklists, with terminal cleaning of rooms after discharge carried out to your procedure. Our teams provide waste-handling support in line with your site’s segregation procedures, moving segregated waste to your designated storage points.",
-      "Round-the-clock shift staffing can be arranged under contract, with relievers planned so coverage holds through leave and absence. A site supervisor runs daily checks and joins your audits, and you receive monthly reviews. Every staff member is screened, background-checked and trained before deployment, and 24/7 on-call support is available for contracted clients.",
+      "Round-the-clock shift staffing can be arranged under contract, with relievers planned so coverage holds through leave and absence. A site supervisor runs daily checks and joins your audits, and you receive monthly reviews. Every staff member is screened, background-checked and trained before deployment.",
     ],
     included: [
       "Ward, OPD, ICU-area and corridor cleaning to your infection-control protocols",
@@ -91,7 +91,7 @@ export const industryPageContent: Record<string, PageContent> = {
       ],
       [
         "Can you supply hospital housekeeping staff for night shifts?",
-        "Yes, we can arrange round-the-clock housekeeping shifts under contract, including nights, weekends and holidays. Relievers are planned in advance so coverage holds when staff are on leave. Contracted clients also have access to 24/7 on-call support for urgent staffing or cleaning needs.",
+        "Yes, we can arrange round-the-clock housekeeping shifts under contract, including nights, weekends and holidays. Relievers are planned in advance so coverage holds when staff are on leave.",
       ],
       [
         "Do you handle biomedical waste in hospitals?",
@@ -264,7 +264,7 @@ export const industryPageContent: Record<string, PageContent> = {
       ],
       [
         "Can you provide extra housekeeping staff for mall events?",
-        "Yes, we provide event housekeeping for launches, brand activations, festive promotions and seasonal sales. Extra staff can be deployed for setup, during the event and for cleanup afterwards. Contracted clients can also call on 24/7 on-call support when unplanned needs arise.",
+        "Yes, we provide event housekeeping for launches, brand activations, festive promotions and seasonal sales. Extra staff can be deployed for setup, during the event and for cleanup afterwards.",
       ],
       [
         "Do you clean glass façades and skylights at malls?",

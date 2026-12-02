@@ -133,13 +133,9 @@ describe("Detail page content", () => {
     expect(keys.filter((key) => !slugs.has(key))).toEqual([]);
   });
 
-  it("keeps the 24/7 promise limited to contracted clients", () => {
+  it("makes no 24/7 claims", () => {
     const text = JSON.stringify([servicePageContent, industryPageContent, areaPageContent]);
-    const sentences = text.split(/(?<=[.?!])\s+/).filter((s) => s.includes("24/7"));
-    for (const sentence of sentences) {
-      if (sentence.trim().endsWith("?")) continue;
-      expect(sentence).toMatch(/contract/i);
-    }
+    expect(text).not.toMatch(/24\s*[/x×]\s*7/i);
   });
 });
 

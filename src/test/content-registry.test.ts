@@ -70,7 +70,7 @@ describe("content registry", () => {
 
   it("keeps fixed-length lists fixed and rejects unknown fields, icons and unsafe URLs", () => {
     const trustValue = defaultContent("home:trust") as object[];
-    expect(checkDocShape("home:trust", trustValue.slice(1))).toMatch(/exactly 5/);
+    expect(checkDocShape("home:trust", trustValue.slice(1))).toMatch(/exactly 4/);
     expect(checkDocShape("home", { ...(defaultContent("home") as object), extra: "x" })).toMatch(
       /unexpected/,
     );
@@ -86,7 +86,7 @@ describe("content registry", () => {
         atrium: { url: "javascript:alert(1)", alt: "" },
       }),
     ).toMatch(/https/);
-    expect(trust).toHaveLength(5);
+    expect(trust).toHaveLength(4);
   });
 
   it("rebuilds the FAQ schema from edited FAQs", () => {

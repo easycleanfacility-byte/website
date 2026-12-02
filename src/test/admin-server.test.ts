@@ -15,7 +15,7 @@ import {
   userForSession,
   SESSION_DAYS,
 } from "@/server/auth";
-import { closeDb, Db, getDb } from "@/server/db";
+import { closeDb, Db, getDb, remoteDatabase } from "@/server/db";
 import {
   enquiriesCsv,
   enquiryCounts,
@@ -143,6 +143,32 @@ describe("the admin login and sessions", () => {
     limiter.hit("ip", 1);
     expect(limiter.blocked("ip", 2)).toBe(true);
     expect(limiter.blocked("ip", 1001)).toBe(false);
+  });
+});
+
+describe("finding the hosted database", () => {
+  const db = { url: "libsql://ecfs-team.turso.io", authToken: "token" };
+  it("prefers TURSO_DATABASE_URL and TURSO_AUTH_TOKEN", () => {
+    expect(
+      remoteDatabase({
+        TURSO_DATABASE_URL: db.url,
+        TURSO_AUTH_TOKEN: db.authToken,
+        STORAGE_URL: "libsql://other",
+      }),
+    ).toEqual(db);
+  });
+  it("finds the variables Vercel names after any prefix", () => {
+    expect(remoteDatabase({ STORAGE_URL: db.url, STORAGE_AUTH_TOKEN: db.authToken })).toEqual(db);
+    expect(remoteDatabase({ ECFS_DATABASE_URL: db.url, ECFS_AUTH_TOKEN: db.authToken })).toEqual(
+      db,
+    );
+    expect(remoteDatabase({ TURSO_URL: db.url, TURSO_TOKEN: db.authToken })).toEqual(db);
+  });
+  it("ignores other URLs and uses the local file when there is no database", () => {
+    expect(remoteDatabase({ BLOB_URL: "https://example.com", VERCEL_URL: "x.vercel.app" })).toBe(
+      null,
+    );
+    expect(remoteDatabase({})).toBe(null);
   });
 });
 

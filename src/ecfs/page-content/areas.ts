@@ -73,7 +73,7 @@ export const areaPageContent: Record<string, PageContent> = {
     heading: "Facility support for GIFT City’s corporate floors",
     overview: [
       "GIFT City is a planned business and financial district in Gandhinagar, home to corporate offices, financial institutions and modern high-rise towers. Workplaces here typically have glass-fronted buildings, open-plan floors, meeting rooms, client-facing receptions and busy pantries, and they need cleaning and support services that happen quietly around working hours without disturbing teams or visitors.",
-      "Our work in GIFT City usually combines daily office housekeeping, pantry staff, washroom care and scheduled pest control. Glass façade cleaning and floor polishing are available as specialised services, and front-office support can be added where a reception desk needs trained, presentable staff. Contracted clients also get 24/7 on-call support for urgent service issues.",
+      "Our work in GIFT City usually combines daily office housekeeping, pantry staff, washroom care and scheduled pest control. Glass façade cleaning and floor polishing are available as specialised services, and front-office support can be added where a reception desk needs trained, presentable staff.",
       "Sites in GIFT City are coordinated from our Ahmedabad head office. A free site assessment comes first, so we can understand floor plans, access rules and working hours. We then agree a proposal and SLA, deploy verified, uniformed staff with a site supervisor, and track the work through daily checklists, quality audits and monthly reporting. You get one point of contact for soft services and manpower.",
     ],
     included: [
@@ -104,7 +104,7 @@ export const areaPageContent: Record<string, PageContent> = {
     overview: [
       "SG Highway is one of Ahmedabad’s main commercial corridors, lined with office towers, business centres, car and retail showrooms, and hospitality premises. Many of these spaces are customer-facing, with large glass frontages, polished floors and display areas that need to look right from the moment doors open, while the offices above need dependable daily cleaning and support staff.",
       "For SG Highway clients we typically provide office cleaning, showroom housekeeping before and after trading hours, mechanized floor care, and floor and marble polishing for lobbies and display floors. Glass façade cleaning keeps frontages clear for passing customers, and pest control and pantry support can be added to the same contract.",
-      "Our head office in Prahladnagar is close to the corridor, which makes site assessments and supervisor visits straightforward. After a free assessment we agree an SLA covering frequencies and timings, deploy trained and uniformed staff, and appoint a site supervisor who works through daily checklists. Quality audits and monthly reviews keep standards consistent, and contracted clients have 24/7 on-call support for urgent requests.",
+      "Our head office in Prahladnagar is close to the corridor, which makes site assessments and supervisor visits straightforward. After a free assessment we agree an SLA covering frequencies and timings, deploy trained and uniformed staff, and appoint a site supervisor who works through daily checklists. Quality audits and monthly reviews keep standards consistent.",
     ],
     included: [
       "Office cleaning for towers and business centres along the corridor",
@@ -202,7 +202,7 @@ export const areaPageContent: Record<string, PageContent> = {
     overview: [
       "Vadodara combines a well-established industrial base with a growing number of commercial offices, retail spaces, hospitals and educational institutions. Facility managers in the city often look after very different premises at once, from plant buildings and warehouses to corporate offices and customer-facing outlets, and they need one partner who can handle both kinds of work to a consistent standard.",
       "ECFS provides scheduled housekeeping and mechanized cleaning, industrial deep cleaning for plant areas, pest control, and trained manpower with managed payroll, PF and ESIC. Commercial premises can add pantry support and floor polishing, while industrial sites can include machine-area housekeeping and post-construction cleaning after expansions or shutdowns. Every service is scoped to your premises rather than taken from a fixed package.",
-      "Vadodara sites are coordinated from our Ahmedabad head office. We start with a free site assessment, prepare a custom proposal and SLA, and deploy screened, uniformed staff with a site supervisor. Daily checklists, periodic quality audits and monthly reviews keep the work visible to your team. Contracted clients also have 24/7 on-call support for urgent service issues.",
+      "Vadodara sites are coordinated from our Ahmedabad head office. We start with a free site assessment, prepare a custom proposal and SLA, and deploy screened, uniformed staff with a site supervisor. Daily checklists, periodic quality audits and monthly reviews keep the work visible to your team.",
     ],
     included: [
       "Scheduled housekeeping for offices, outlets and institutional buildings",
@@ -270,7 +270,7 @@ export const areaPageContent: Record<string, PageContent> = {
     overview: [
       "Rajkot has a strong base of engineering and manufacturing units, alongside commercial offices, showrooms and institutions. Workshops and production units deal with oil, metal dust and heavy foot traffic on large floor areas, while offices and showrooms need regular, presentable cleaning. Many businesses here run both kinds of premises and want them looked after without managing several vendors.",
       "Our approach in Rajkot relies on mechanized cleaning wherever the floor area justifies it on workshop and shop floors, combined with industrial deep cleaning at planned intervals. Commercial premises receive daily housekeeping, washroom care and floor polishing, and both types of site can include pest control and trained manpower with payroll, PF and ESIC managed by ECFS.",
-      "Rajkot sites are coordinated from our Ahmedabad head office. A free site assessment lets us understand your floor types, shift timings and safety rules before we propose a scope and SLA. Screened and trained staff are deployed in uniform with a site supervisor, and daily checklists, quality audits and monthly reviews give you a clear picture of the work. Contracted clients have 24/7 on-call support for urgent requests.",
+      "Rajkot sites are coordinated from our Ahmedabad head office. A free site assessment lets us understand your floor types, shift timings and safety rules before we propose a scope and SLA. Screened and trained staff are deployed in uniform with a site supervisor, and daily checklists, quality audits and monthly reviews give you a clear picture of the work.",
     ],
     included: [
       "Mechanized scrubbing for workshop, shop-floor and warehouse areas",
@@ -300,7 +300,7 @@ export const areaPageContent: Record<string, PageContent> = {
     overview: [
       "Bhubaneswar, Odisha’s capital, has a mix of government and institutional campuses, corporate and IT offices, hospitals, educational institutions, hotels and growing residential developments. Many of these sites run long hours and receive a steady flow of visitors, so housekeeping and support staff need to be reliable from one shift to the next.",
       "ECFS provides integrated facility management in Bhubaneswar, covering daily housekeeping, mechanized cleaning, pest control, gardening, and trained manpower with payroll, PF and ESIC managed for you. Offices can add pantry and front-office staff, institutions can arrange event housekeeping for functions, and residential projects can contract post-construction and common-area cleaning.",
-      "Work in Odisha is coordinated from our regional office at EB-396, Stage 2, Laxmi Sagar, Brit Colony, which keeps site assessments, staffing and supervision within the state. After a free assessment we prepare a proposal and SLA, deploy background-checked, uniformed staff with a site supervisor, and maintain daily checklists, quality audits and monthly reviews. Clients get one point of contact, and contracted clients have 24/7 on-call support for urgent issues.",
+      "Work in Odisha is coordinated from our regional office at EB-396, Stage 2, Laxmi Sagar, Brit Colony, which keeps site assessments, staffing and supervision within the state. After a free assessment we prepare a proposal and SLA, deploy background-checked, uniformed staff with a site supervisor, and maintain daily checklists, quality audits and monthly reviews. Clients get one point of contact for every request.",
     ],
     included: [
       "Daily housekeeping for offices, institutions, hospitals and hotels",

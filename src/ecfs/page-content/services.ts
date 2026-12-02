@@ -6,7 +6,7 @@ export const servicePageContent: Record<string, PageContent> = {
     overview: [
       "Integrated facility management brings housekeeping, pest control, gardening and manpower under a single agreement. Instead of coordinating separate vendors for cleaning, pest control and staffing, you work with one ECFS point of contact who is accountable for the whole site. Service levels are written into an SLA, and performance is reviewed with you every month against those agreed standards.",
       "IFM suits organisations that have outgrown a patchwork of contractors: corporate offices, factories, hospitals, educational campuses, retail premises and residential societies, whether on a single site or several across India. It is especially useful when your admin or facilities team spends more time chasing vendors than planning improvements.",
-      "Every engagement starts with a free site assessment. We map the soft services and manpower you need, propose staffing and schedules, and agree an SLA before deployment. Screened, trained staff arrive in uniform with materials and a site supervisor, followed by daily checklists, quality audits and monthly reviews. Contracted clients also get 24/7 on-call support, and the programme is refined over time as your requirements change.",
+      "Every engagement starts with a free site assessment. We map the soft services and manpower you need, propose staffing and schedules, and agree an SLA before deployment. Screened, trained staff arrive in uniform with materials and a site supervisor, followed by daily checklists, quality audits and monthly reviews. The programme is then refined over time as your requirements change.",
     ],
     included: [
       "A single point of contact accountable for every service on site",

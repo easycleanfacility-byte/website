@@ -192,7 +192,7 @@ export const industries = [
     slug: "facility-management-for-hospitals",
     name: "Healthcare & Hospitals",
     icon: HeartPulse,
-    text: "Infection-aware housekeeping, 24/7 manpower and waste-handling support from trained staff.",
+    text: "Infection-aware housekeeping, shift-based manpower and waste-handling support from trained staff.",
   },
   {
     slug: "facility-management-for-education",
@@ -302,7 +302,6 @@ export const differentiators = [
     "Screened, background-checked and trained before deployment.",
   ],
   [ShieldCheck, "100% statutory compliance", "PF, ESIC and GST compliance on each deployment."],
-  [Clock3, "24/7 service response", "On-call support for contracted clients."],
   [Leaf, "Eco-friendly methods", "Responsible products and practices, matched to the site."],
   [Sparkles, "Satisfaction guarantee", guarantee],
   [
@@ -355,7 +354,7 @@ export const faqs = [
   ],
   [
     "Why choose ECFS over other facility management companies in Gujarat?",
-    "ECFS combines trained and verified staff, statutory compliance, 24/7 response for contracted clients, eco-friendly methods and one accountable contract for cleaning, support services and manpower.",
+    "ECFS combines trained and verified staff, statutory compliance, eco-friendly methods and one accountable contract for cleaning, support services and manpower.",
   ],
 ];
 export const navigation = [
