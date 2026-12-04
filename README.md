@@ -49,7 +49,7 @@ in two hosted services instead of `data/`:
 | Database (admins, enquiries, page edits, blog) | [Turso](https://turso.tech) (hosted SQLite) | `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`                       |
 | Uploaded images and videos                     | Vercel Blob (a **public** store)            | `BLOB_READ_WRITE_TOKEN`                                        |
 | Enquiry emails (optional)                      | any SMTP mailbox                            | `SMTP_*`, `ENQUIRY_EMAIL_*` (see `.env.example`)               |
-| Site address (optional)                        |                                             | `VITE_SITE_URL` (default `https://www.easycleanfacility.in`)   |
+| Site address (optional)                        |                                             | `VITE_SITE_URL` (default `https://www.ecfsindia.com`)   |
 
 One-time setup:
 

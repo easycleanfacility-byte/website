@@ -26,6 +26,7 @@ import {
   faqPageSchema,
   headMeta,
   organizationId,
+  pageUrl,
   schemaScript,
 } from "@/ecfs/seo";
 import { findBlogPost } from "@/ecfs/blog";
@@ -73,7 +74,9 @@ export const Route = createFileRoute("/$page")({
                 {
                   "@type": "Service",
                   name: page.name,
+                  serviceType: page.name,
                   description: page.text,
+                  url: pageUrl(path),
                   provider: { "@id": organizationId },
                   areaServed: coverageArea,
                 },

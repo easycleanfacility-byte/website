@@ -177,6 +177,17 @@ export function Footer() {
             </a>
           </div>
         </div>
+        <p className="site-wrap pb-6 text-center text-xs text-muted-on-ink/80">
+          Designed &amp; Developed by:{" "}
+          <a
+            href="https://pattanaik.info/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold transition-colors hover:text-on-ink"
+          >
+            CP
+          </a>
+        </p>
       </div>
       <MobileActionBar />
       <FloatingContactButtons />

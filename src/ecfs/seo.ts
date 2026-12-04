@@ -1,6 +1,6 @@
 import { company, faqs, homeCopy, managingDirector } from "./content";
 import { photos, type FacilityImage } from "./imagery";
-import { certifications, reportedFigures } from "./proof";
+import { certifications, registrations, reportedFigures } from "./proof";
 
 type ShareImage = FacilityImage & { width?: number; height?: number };
 // Default link-preview image for social shares (a wide shot close to the 1.91:1 card shape).
@@ -18,7 +18,7 @@ export let homeTitle = `${homeHeading} | ECFS`;
 export let homeDesc = homeCopy.metaDescription;
 export const coverageArea = { "@type": "Country", name: company.coverage.country };
 /** The company's public web address, used unless VITE_SITE_URL overrides it. */
-export const defaultSiteOrigin = "https://www.easycleanfacility.in";
+export const defaultSiteOrigin = "https://www.ecfsindia.com";
 /**
  * The site's official address for canonical links, the sitemap, robots.txt,
  * llms.txt and structured data. To serve the site from another address, set
@@ -81,14 +81,18 @@ const organization = {
   telephone: company.tel,
   email: company.email,
   logo: pageUrl("/ecfs-logo.png"),
+  duns: company.duns,
   address,
   ...(company.profiles.length > 0 && { sameAs: [...company.profiles] }),
   // Shares the proof module with the home-page Track record section; empty entries stay out.
-  ...(certifications.length > 0 && {
-    hasCredential: certifications.map((c) => ({
+  // Certifications (ISO and similar) and the statutory registrations ECFS already publishes
+  // (GST, CIN, PF, ESIC, D-U-N-S) both become verifiable credentials on the Organization entity.
+  ...((certifications.length > 0 || registrations.length > 0) && {
+    hasCredential: [...certifications, ...registrations].map((c) => ({
       "@type": "EducationalOccupationalCredential",
       name: c.name,
       recognizedBy: { "@type": "Organization", name: c.issuer },
+      ...(c.detail && { description: c.detail }),
       ...(c.href && { url: c.href }),
     })),
   }),
