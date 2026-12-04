@@ -11,7 +11,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { areas, company, services, siteYear } from "./content";
-import { DnbSeal } from "./DnbSeal";
 import { whatsappHref } from "./enquiry";
 import { Brand } from "./Header";
 import { ScrollEffects } from "./ScrollEffects";
@@ -192,7 +191,6 @@ export function Footer() {
       </div>
       <MobileActionBar />
       <FloatingContactButtons />
-      <DnbSeal />
       <ScrollEffects />
     </footer>
   );
