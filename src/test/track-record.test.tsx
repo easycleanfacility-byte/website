@@ -22,14 +22,20 @@ describe("Track record section", () => {
     for (const r of registrations) expect(screen.getByText(r.name)).toBeInTheDocument();
   });
 
-  it("keeps empty certifications out of the page and the schema", () => {
+  it("keeps empty certifications off the page but publishes real registrations in the schema", () => {
     render(<TrackRecord />);
-    const schema = homeSchema.children;
     if (certifications.length === 0) {
       expect(screen.queryByRole("heading", { name: "Certifications" })).not.toBeInTheDocument();
-      expect(schema).not.toContain("hasCredential");
-    } else {
-      expect(schema).toContain("hasCredential");
+    }
+    const graph = JSON.parse(homeSchema.children)["@graph"] as { "@type"?: string }[];
+    const org = graph.find((n) => n["@type"] === "Organization") as {
+      hasCredential?: { name: string }[];
+    };
+    const credentials = org.hasCredential ?? [];
+    // Real statutory registrations become verifiable credentials; empty certifications add nothing.
+    expect(credentials).toHaveLength(certifications.length + registrations.length);
+    for (const r of registrations) {
+      expect(credentials.some((c) => c.name === r.name)).toBe(true);
     }
   });
 });

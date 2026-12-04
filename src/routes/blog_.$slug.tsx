@@ -5,7 +5,7 @@ import { Footer, Header } from "@/ecfs/Chrome";
 import { company } from "@/ecfs/content";
 import { AssessmentBand, PhotoMasthead } from "@/ecfs/PageVisuals";
 import { pagesForGuide } from "@/ecfs/related";
-import { breadcrumbs, headMeta, pageUrl, schemaScript } from "@/ecfs/seo";
+import { breadcrumbs, headMeta, organizationId, pageUrl, schemaScript } from "@/ecfs/seo";
 
 const blogDirectory = { name: "Blog", path: "/blog" } as const;
 export const Route = createFileRoute("/blog_/$slug")({
@@ -37,8 +37,14 @@ export const Route = createFileRoute("/blog_/$slug")({
             "@type": "Article",
             headline: post.title,
             description: post.description,
+            image: pageUrl(post.image.url),
             mainEntityOfPage: pageUrl(path),
-            publisher: { "@type": "Organization", name: company.name },
+            author: { "@id": organizationId },
+            publisher: {
+              "@type": "Organization",
+              name: company.name,
+              logo: { "@type": "ImageObject", url: pageUrl("/ecfs-logo.png") },
+            },
           },
         ]),
       ],

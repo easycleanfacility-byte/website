@@ -78,4 +78,9 @@ export const registrations: Credential[] = [
   { name: "Company incorporation", issuer: "Ministry of Corporate Affairs", detail: company.cin },
   { name: "PF registered", issuer: "EPFO", detail: "Provident Fund for every deployment" },
   { name: "ESIC registered", issuer: "ESIC", detail: "Employee State Insurance cover" },
+  {
+    name: "D&B D-U-N-S® registered",
+    issuer: "Dun & Bradstreet",
+    detail: `D-U-N-S® No. ${company.duns}`,
+  },
 ];

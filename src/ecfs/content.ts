@@ -28,6 +28,7 @@ export const company = {
   email: "info@easycleanfacility.in",
   cin: "U74999OR2018PTC028771",
   gst: "24AAFCE0317G1Z7",
+  duns: "771535881",
   coverage: { label: "PAN India", country: "India" },
   head: "102, Dev Primi, Corporate Road, Prahladnagar, Ahmedabad, Gujarat 380051",
   regional: "EB-396, Stage 2, Laxmi Sagar, Brit Colony, Bhubaneswar, Odisha 751006",

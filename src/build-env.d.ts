@@ -2,6 +2,6 @@
 declare const __BUILD_YEAR__: number;
 
 interface ImportMetaEnv {
-  /** Public site address, e.g. https://www.easycleanfacility.in (see seo.ts). */
+  /** Public site address, e.g. https://www.ecfsindia.com (see seo.ts). */
   readonly VITE_SITE_URL?: string;
 }
