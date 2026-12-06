@@ -68,6 +68,15 @@ describe("Structured data (SEO / GEO / AEO)", () => {
     expect(org.contactPoint.contactType).toBe("customer service");
   });
 
+  it("gives the organization and every office an image", () => {
+    for (const n of graph) {
+      if (n["@type"] === "Organization" || n["@type"] === "ProfessionalService") {
+        expect(typeof n["image"]).toBe("string");
+        expect((n["image"] as string).startsWith("http")).toBe(true);
+      }
+    }
+  });
+
   it("marks home answer content as speakable for AEO", () => {
     const wp = graph.find((n) => n["@type"] === "WebPage") as unknown as {
       speakable: { "@type": string; cssSelector: string[] };

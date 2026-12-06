@@ -83,6 +83,7 @@ const organization = {
   telephone: company.tel,
   email: company.email,
   logo: pageUrl("/ecfs-logo.png"),
+  image: pageUrl(photos.atrium.url),
   duns: company.duns,
   address,
   description: `${company.legal} (ECFS) is an integrated facility management company operating across ${company.coverage.country} since ${company.since}. It provides housekeeping, commercial and deep cleaning, pest control, and PF/ESIC-compliant manpower and payroll under one accountable contract, from a head office in Ahmedabad and a regional office in Bhubaneswar.`,
@@ -146,6 +147,7 @@ const business = {
   "@type": "ProfessionalService",
   "@id": pageUrl("/#office"),
   name: company.name,
+  image: pageUrl(photos.atrium.url),
   telephone: company.tel,
   email: company.email,
   address,
@@ -157,6 +159,7 @@ const regionalBusiness = {
   "@type": "ProfessionalService",
   "@id": pageUrl("/#office-bhubaneswar"),
   name: `${company.name} – Bhubaneswar`,
+  image: pageUrl(photos.atrium.url),
   telephone: company.tel,
   email: company.email,
   address: {
