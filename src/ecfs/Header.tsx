@@ -12,10 +12,11 @@ export function Brand({ onDark = false }: { onDark?: boolean }) {
       aria-label="Easy Clean Facility Services home"
     >
       <img
-        width={1287}
-        height={507}
+        width={440}
+        height={174}
         src={brand.logo.url}
         alt={brand.logo.alt}
+        decoding="async"
         className={onDark ? "h-16 w-auto" : "h-11 w-auto sm:h-12"}
       />
     </Link>

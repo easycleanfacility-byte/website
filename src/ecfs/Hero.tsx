@@ -6,10 +6,12 @@ import { clips } from "./videos";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Play } from "lucide-react";
 import { company, homeCopy, trust } from "./content";
-import { photos } from "./imagery";
+import { heroDefault, photos } from "./imagery";
 
 export function Hero() {
   const video = useVideoLightbox();
+  // Serve responsive variants only for the built-in hero; an admin-swapped image is one file.
+  const isDefaultHero = photos.hero.url === heroDefault.url;
   return (
     <div className="px-2 pt-2 sm:px-3 sm:pt-3">
       <section
@@ -20,6 +22,7 @@ export function Hero() {
           <img
             src={photos.hero.url}
             alt={photos.hero.alt}
+            {...(isDefaultHero && { srcSet: heroDefault.srcSet, sizes: heroDefault.sizes })}
             width={1920}
             height={1084}
             fetchPriority="high"

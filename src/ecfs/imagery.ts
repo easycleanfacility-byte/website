@@ -4,6 +4,8 @@ import crew from "@/assets/ecfs-photo-crew.webp";
 import exterior from "@/assets/ecfs-photo-exterior.webp";
 import facade from "@/assets/ecfs-photo-facade.webp";
 import hero from "@/assets/ecfs-hero-atrium.webp";
+import hero768 from "@/assets/ecfs-hero-atrium-768.webp";
+import hero1280 from "@/assets/ecfs-hero-atrium-1280.webp";
 import healthcare from "@/assets/ecfs-photo-healthcare.webp";
 import industrial from "@/assets/ecfs-photo-industrial.webp";
 import office from "@/assets/ecfs-photo-office.webp";
@@ -16,6 +18,18 @@ import parallaxBuilding from "@/assets/ecfs-parallax-building.webp";
 import parallaxSky from "@/assets/ecfs-parallax-sky.webp";
 
 export type FacilityImage = { url: string; alt: string };
+
+/**
+ * Responsive sources for the home hero's built-in image (the LCP element). Used only while
+ * the hero is still this default: an admin-uploaded replacement is a single file served as-is,
+ * so the hero falls back to a plain `src` then (see Hero.tsx). A phone fetches the 768-wide
+ * variant (~48 KB) instead of the full 1920-wide file (~165 KB).
+ */
+export const heroDefault = {
+  url: hero,
+  srcSet: `${hero768} 768w, ${hero1280} 1280w, ${hero} 1920w`,
+  sizes: "100vw",
+};
 export const photos = {
   atrium: {
     url: atrium,
