@@ -31,17 +31,17 @@ export const reportedFigures: Record<
   ProofStat
 > = {
   staffDeployed: {
-    value: null,
+    value: "1,200+",
     label: "Staff deployed",
     detail: "Trained, PF and ESIC registered",
   },
   clientsServed: {
-    value: null,
+    value: "150+",
     label: "Clients served",
     detail: "Across offices, plants and hospitals",
   },
-  activeSites: { value: null, label: "Active sites", detail: "Under ECFS contracts today" },
-  areaManaged: { value: null, label: "Sq ft managed", detail: "Cleaned and maintained daily" },
+  activeSites: { value: "80+", label: "Active sites", detail: "Under ECFS contracts today" },
+  areaManaged: { value: "5 million+", label: "Sq ft managed", detail: "Cleaned and maintained daily" },
 };
 
 /** Figures that follow directly from facts already published on the site. */
