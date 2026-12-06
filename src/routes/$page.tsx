@@ -28,6 +28,7 @@ import {
   organizationId,
   pageUrl,
   schemaScript,
+  speakableWebPage,
 } from "@/ecfs/seo";
 import { findBlogPost } from "@/ecfs/blog";
 
@@ -60,9 +61,15 @@ export const Route = createFileRoute("/$page")({
       ...(quick ? [[quick.question, quick.answer] as const] : []),
       ...(content?.faqs ?? []),
     ];
+    // Point voice/AI answer engines at the self-contained answer blocks on the page (AEO).
+    const speakSelectors = [
+      ...(quick ? ['[aria-labelledby="quick-answer"]'] : []),
+      ...(content?.faqs?.length ? ['[aria-labelledby="page-faqs"]'] : []),
+    ];
     const structured = [
       breadcrumbs(page.name, path, detailDirectory(page.kind)),
       ...(faqs.length ? [faqPageSchema(faqs)] : []),
+      ...(speakSelectors.length ? [speakableWebPage(path, speakSelectors)] : []),
     ];
     return {
       ...headMeta(title, description, path),
@@ -79,6 +86,20 @@ export const Route = createFileRoute("/$page")({
                   url: pageUrl(path),
                   provider: { "@id": organizationId },
                   areaServed: coverageArea,
+                  // Publish the "What's included" list as a machine-readable offer catalog,
+                  // so AI tools can enumerate exactly what the service covers.
+                  ...(content?.included?.length
+                    ? {
+                        hasOfferCatalog: {
+                          "@type": "OfferCatalog",
+                          name: `${page.name}: what's included`,
+                          itemListElement: content.included.map((item) => ({
+                            "@type": "Offer",
+                            itemOffered: { "@type": "Service", name: item },
+                          })),
+                        },
+                      }
+                    : {}),
                 },
               ]
             : []),

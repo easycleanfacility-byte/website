@@ -37,6 +37,46 @@ describe("Local business data", () => {
   });
 });
 
+describe("Structured data (SEO / GEO / AEO)", () => {
+  const graph = JSON.parse(homeSchema.children)["@graph"] as Array<
+    { "@type": string } & Record<string, unknown>
+  >;
+  const org = graph.find((n) => n["@type"] === "Organization") as unknown as {
+    "@id": string;
+    knowsAbout: string[];
+    contactPoint: { telephone: string; contactType: string };
+    description: string;
+  };
+
+  it("publishes a WebSite entity linked to the organization", () => {
+    const site = graph.find((n) => n["@type"] === "WebSite") as unknown as {
+      url: string;
+      publisher: { "@id": string };
+    };
+    expect(site).toBeDefined();
+    expect(site.publisher["@id"]).toBe(org["@id"]);
+    expect(site.url).toBe(defaultSiteOrigin);
+  });
+
+  it("lists every service line in Organization.knowsAbout", () => {
+    for (const s of [...services, ...secondary]) expect(org.knowsAbout).toContain(s.name);
+    expect(org.description.length).toBeGreaterThan(0);
+  });
+
+  it("gives the organization a public contact point", () => {
+    expect(org.contactPoint.telephone).toBe(company.tel);
+    expect(org.contactPoint.contactType).toBe("customer service");
+  });
+
+  it("marks home answer content as speakable for AEO", () => {
+    const wp = graph.find((n) => n["@type"] === "WebPage") as unknown as {
+      speakable: { "@type": string; cssSelector: string[] };
+    };
+    expect(wp.speakable["@type"]).toBe("SpeakableSpecification");
+    expect(wp.speakable.cssSelector.length).toBeGreaterThan(0);
+  });
+});
+
 describe("Quick answers", () => {
   it("cover service pages only, with answers short enough to be quoted (40–60 words)", () => {
     const serviceSlugs = new Set([...services, ...secondary].map((s) => s.slug));
@@ -68,6 +108,13 @@ describe("Key facts", () => {
   it("share one list between the About page and llms.txt", () => {
     const text = llmsText();
     for (const f of keyFacts) expect(text).toContain(`- ${f.label}: ${f.value}`);
+  });
+
+  it("includes a contact section with phone and email", () => {
+    const text = llmsText();
+    expect(text).toContain("## Contact");
+    expect(text).toContain(company.phone);
+    expect(text).toContain(company.email);
   });
 
   it("add owner figures once filled in, and omit ones still empty", () => {

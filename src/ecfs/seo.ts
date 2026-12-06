@@ -1,4 +1,4 @@
-import { company, faqs, homeCopy, managingDirector } from "./content";
+import { company, faqs, homeCopy, managingDirector, secondary, services } from "./content";
 import { photos, type FacilityImage } from "./imagery";
 import { certifications, registrations, reportedFigures } from "./proof";
 
@@ -37,6 +37,8 @@ function normalizeOrigin(value: unknown) {
 export const pageUrl = (path: string) => new URL(path, siteOrigin).href;
 /** Absolute JSON-LD id of the company, shared by every page's structured data. */
 export const organizationId = pageUrl("/#organization");
+/** Absolute JSON-LD id of the website entity, shared across pages for entity linking. */
+export const websiteId = pageUrl("/#website");
 export const headMeta = (
   title: string,
   description: string,
@@ -83,6 +85,25 @@ const organization = {
   logo: pageUrl("/ecfs-logo.png"),
   duns: company.duns,
   address,
+  description: `${company.legal} (ECFS) is an integrated facility management company operating across ${company.coverage.country} since ${company.since}. It provides housekeeping, commercial and deep cleaning, pest control, and PF/ESIC-compliant manpower and payroll under one accountable contract, from a head office in Ahmedabad and a regional office in Bhubaneswar.`,
+  slogan: homeCopy.whyTitle,
+  areaServed: coverageArea,
+  // Topics ECFS is an authority on. Search engines and AI assistants read `knowsAbout`
+  // to understand what the entity does; built from the published service lines so it
+  // never drifts from the site.
+  knowsAbout: [
+    ...[...services, ...secondary].map((s) => s.name),
+    "Facility management",
+    "PF and ESIC statutory compliance",
+  ],
+  contactPoint: {
+    "@type": "ContactPoint",
+    telephone: company.tel,
+    email: company.email,
+    contactType: "customer service",
+    areaServed: "IN",
+    availableLanguage: ["en", "hi", "gu", "or"],
+  },
   ...(company.profiles.length > 0 && { sameAs: [...company.profiles] }),
   // Shares the proof module with the home-page Track record section; empty entries stay out.
   // Certifications (ISO and similar) and the statutory registrations ECFS already publishes
@@ -102,6 +123,16 @@ const organization = {
       description: reportedFigures.staffDeployed.value,
     },
   }),
+};
+/** The website as an entity, linked to the organization that publishes it. */
+const website = {
+  "@type": "WebSite",
+  "@id": websiteId,
+  url: siteOrigin,
+  name: company.name,
+  alternateName: "ECFS",
+  inLanguage: "en-IN",
+  publisher: { "@id": organizationId },
 };
 export const managingDirectorSchema = {
   "@type": "Person",
@@ -164,6 +195,18 @@ export function schemaScript(items: unknown[]) {
     ),
   };
 }
+/**
+ * Marks a page's concise answer content as "speakable" for voice assistants and AI
+ * answer engines (AEO). `selectors` are CSS selectors for the self-contained blocks
+ * worth reading aloud — a quick-answer box, an FAQ list or the page heading.
+ */
+export const speakableWebPage = (path: string, selectors: string[]) => ({
+  "@type": "WebPage",
+  "@id": `${pageUrl(path)}#webpage`,
+  url: pageUrl(path),
+  isPartOf: { "@id": websiteId },
+  speakable: { "@type": "SpeakableSpecification", cssSelector: selectors },
+});
 export const faqPageSchema = (items: readonly (readonly string[])[]) => ({
   "@type": "FAQPage",
   mainEntity: items.map(([name, text]) => ({
@@ -181,4 +224,11 @@ export function rebuildSeo() {
   homeDesc = homeCopy.metaDescription;
   faqSchema = faqPageSchema(faqs);
 }
-export const homeSchema = schemaScript([organization, business, regionalBusiness, breadcrumbs()]);
+export const homeSchema = schemaScript([
+  organization,
+  website,
+  business,
+  regionalBusiness,
+  breadcrumbs(),
+  speakableWebPage("/", ["#top h1", "#faq summary"]),
+]);
