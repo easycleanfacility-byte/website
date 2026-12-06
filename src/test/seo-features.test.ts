@@ -77,6 +77,11 @@ describe("Structured data (SEO / GEO / AEO)", () => {
     }
   });
 
+  it("expresses the staff headcount as a number when published", () => {
+    const n = (org as unknown as { numberOfEmployees?: { value?: number } }).numberOfEmployees;
+    if (n) expect(typeof n.value).toBe("number");
+  });
+
   it("marks home answer content as speakable for AEO", () => {
     const wp = graph.find((n) => n["@type"] === "WebPage") as unknown as {
       speakable: { "@type": string; cssSelector: string[] };

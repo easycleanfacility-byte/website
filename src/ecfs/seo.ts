@@ -74,6 +74,8 @@ const address = {
   postalCode: "380051",
   addressCountry: "IN",
 };
+/** Numeric headcount parsed from the published "1,200+" figure, for structured data. */
+const staffCount = Number((reportedFigures.staffDeployed.value ?? "").replace(/[^\d]/g, ""));
 const organization = {
   "@type": "Organization",
   "@id": organizationId,
@@ -122,6 +124,7 @@ const organization = {
     numberOfEmployees: {
       "@type": "QuantitativeValue",
       description: reportedFigures.staffDeployed.value,
+      ...(staffCount > 0 && { value: staffCount }),
     },
   }),
 };
