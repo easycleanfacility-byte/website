@@ -6,6 +6,7 @@ import { keyFacts } from "@/ecfs/facts";
 import { glossary } from "@/ecfs/glossary";
 import { quickAnswers } from "@/ecfs/page-content/answers";
 import { findDetail } from "@/ecfs/pages";
+import { certifications, reportedFigures } from "@/ecfs/proof";
 import { defaultSiteOrigin, homeSchema, siteOrigin } from "@/ecfs/seo";
 import { sitePagePaths } from "@/ecfs/site-pages";
 import { llmsText } from "@/routes/llms[.]txt";
@@ -69,10 +70,14 @@ describe("Key facts", () => {
     for (const f of keyFacts) expect(text).toContain(`- ${f.label}: ${f.value}`);
   });
 
-  it("include no owner figures until they are filled in", () => {
+  it("add owner figures once filled in, and omit ones still empty", () => {
     const labels = keyFacts.map((f) => f.label);
-    expect(labels).not.toContain("Staff deployed");
-    expect(labels).not.toContain("Certifications");
+    for (const f of Object.values(reportedFigures)) {
+      if (f.value) expect(labels).toContain(f.label);
+      else expect(labels).not.toContain(f.label);
+    }
+    // Certifications only surface once a certificate is on file.
+    if (certifications.length === 0) expect(labels).not.toContain("Certifications");
   });
 });
 
