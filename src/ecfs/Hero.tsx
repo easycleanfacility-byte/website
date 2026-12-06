@@ -28,6 +28,7 @@ export function Hero() {
           />
           <SmartVideo
             src={clips.ambient.src}
+            defer
             parallax="0.12"
             className="hero-media absolute inset-0 size-full object-cover"
           />

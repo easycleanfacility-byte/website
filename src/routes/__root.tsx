@@ -14,6 +14,15 @@ import appCss from "../styles.css?url";
 import { ScrollProgress } from "../ecfs/ScrollEffects";
 import { Footer, Header } from "../ecfs/Chrome";
 
+// Web fonts are a visual enhancement, so they load without blocking the first paint (the page
+// renders immediately in the system-font fallback, then swaps). The stylesheet is fetched at
+// print priority and promoted to `all` once it arrives; a <noscript> copy covers no-JS clients.
+const fontStylesheet =
+  "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap";
+const fontLoader = `(function(){var l=document.createElement('link');l.rel='stylesheet';l.href=${JSON.stringify(
+  fontStylesheet,
+)};l.media='print';l.onload=function(){l.media='all'};document.head.appendChild(l);})();`;
+
 function NotFoundComponent() {
   return (
     <>
@@ -95,10 +104,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap",
-      },
       { rel: "icon", href: "/favicon.ico", sizes: "any" },
       { rel: "icon", href: "/ecfs-icon-32.png", type: "image/png", sizes: "32x32" },
       { rel: "icon", href: "/ecfs-icon-512.png", type: "image/png", sizes: "512x512" },
@@ -116,6 +121,11 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        {/* Non-blocking web-font load (see fontStylesheet above). */}
+        <script dangerouslySetInnerHTML={{ __html: fontLoader }} />
+        <noscript>
+          <link rel="stylesheet" href={fontStylesheet} />
+        </noscript>
       </head>
       <body>
         {children}
