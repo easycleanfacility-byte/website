@@ -2,7 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build:vercel",
   "redirects": [
-    { "source": "/joining", "destination": "/joining/", "permanent": false }
+    { "source": "/joining", "destination": "/joining/", "permanent": false },
+    { "source": "/joining/index(.html)?", "destination": "/joining/", "permanent": false },
+    { "source": "/joining/admin.html", "destination": "/joining/admin", "permanent": false }
   ],
   "rewrites": [
     { "source": "/joining/", "destination": "https://ecfs-joining-form.vercel.app/" },
