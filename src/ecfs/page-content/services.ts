@@ -31,7 +31,7 @@ export const servicePageContent: Record<string, PageContent> = {
       ],
       [
         "Can ECFS manage facilities across multiple cities?",
-        "Yes, ECFS provides facility management across India from its head office in Prahladnagar, Ahmedabad and its regional office in Bhubaneswar, Odisha. Multi-site clients work to one contract and consistent service standards, with monthly reporting. Call +91 77900 42133 or email info@easycleanfacility.in to arrange a site assessment for your locations.",
+        "Yes, ECFS provides facility management across India from its head office in Prahladnagar, Ahmedabad and its regional office in Bhubaneswar, Odisha. Multi-site clients work to one contract and consistent service standards, with monthly reporting. Call +91 77900 42133 or email info@ecfsindia.com to arrange a site assessment for your locations.",
       ],
     ],
   },
@@ -337,7 +337,7 @@ export const servicePageContent: Record<string, PageContent> = {
       ],
       [
         "How is event housekeeping priced?",
-        "Event housekeeping is usually priced per deployment, based on the number of staff, shift length, event duration and materials required. ECFS shares a quote once it has reviewed the venue, schedule and expected attendance. Call +91 77900 42133 or email info@easycleanfacility.in to discuss your event.",
+        "Event housekeeping is usually priced per deployment, based on the number of staff, shift length, event duration and materials required. ECFS shares a quote once it has reviewed the venue, schedule and expected attendance. Call +91 77900 42133 or email info@ecfsindia.com to discuss your event.",
       ],
     ],
   },

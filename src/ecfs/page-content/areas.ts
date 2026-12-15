@@ -31,7 +31,7 @@ export const areaPageContent: Record<string, PageContent> = {
       ],
       [
         "How is facility management priced in Ahmedabad?",
-        "We price per square foot, per deployment or as a fixed monthly contract, depending on what suits your site. The exact quote follows a free site assessment, so you pay for the scope you actually need. Call +91 77900 42133 or write to info@easycleanfacility.in to arrange a visit.",
+        "We price per square foot, per deployment or as a fixed monthly contract, depending on what suits your site. The exact quote follows a free site assessment, so you pay for the scope you actually need. Call +91 77900 42133 or write to info@ecfsindia.com to arrange a visit.",
       ],
     ],
   },
@@ -65,7 +65,7 @@ export const areaPageContent: Record<string, PageContent> = {
       ],
       [
         "How do I get a quote for facility services in Gandhinagar?",
-        "Contact us on +91 77900 42133 or info@easycleanfacility.in to arrange a free site assessment. We review the buildings, grounds and staffing needs, then send a custom proposal priced per square foot, per deployment or as a fixed monthly contract.",
+        "Contact us on +91 77900 42133 or info@ecfsindia.com to arrange a free site assessment. We review the buildings, grounds and staffing needs, then send a custom proposal priced per square foot, per deployment or as a fixed monthly contract.",
       ],
     ],
   },
@@ -151,7 +151,7 @@ export const areaPageContent: Record<string, PageContent> = {
       ],
       [
         "Can I visit your office in Prahladnagar?",
-        "Yes, our head office is at 102, Dev Primi, Corporate Road, Prahladnagar, Ahmedabad. Please call +91 77900 42133 or email info@easycleanfacility.in before visiting, so the right person is available to discuss your premises, services and timelines.",
+        "Yes, our head office is at 102, Dev Primi, Corporate Road, Prahladnagar, Ahmedabad. Please call +91 77900 42133 or email info@ecfsindia.com before visiting, so the right person is available to discuss your premises, services and timelines.",
       ],
       [
         "Can you supply housekeeping staff for a small office in Prahladnagar?",
@@ -227,7 +227,7 @@ export const areaPageContent: Record<string, PageContent> = {
       ],
       [
         "How is facility management priced in Vadodara?",
-        "Pricing is per square foot, per deployment or as a fixed monthly contract, depending on the type of premises and scope. The exact quote follows a free site assessment. Call +91 77900 42133 or email info@easycleanfacility.in to arrange one.",
+        "Pricing is per square foot, per deployment or as a fixed monthly contract, depending on the type of premises and scope. The exact quote follows a free site assessment. Call +91 77900 42133 or email info@ecfsindia.com to arrange one.",
       ],
     ],
   },
@@ -261,7 +261,7 @@ export const areaPageContent: Record<string, PageContent> = {
       ],
       [
         "How do I get a cleaning quote in Surat?",
-        "Call +91 77900 42133 or email info@easycleanfacility.in to book a free site assessment. We review the premises and your requirements, then send a custom proposal priced per square foot, per deployment or as a fixed monthly contract.",
+        "Call +91 77900 42133 or email info@ecfsindia.com to book a free site assessment. We review the premises and your requirements, then send a custom proposal priced per square foot, per deployment or as a fixed monthly contract.",
       ],
     ],
   },
@@ -325,7 +325,7 @@ export const areaPageContent: Record<string, PageContent> = {
       ],
       [
         "How is facility management priced in Bhubaneswar?",
-        "We price per square foot, per deployment or as a fixed monthly contract, depending on your premises and services. The exact quote follows a free site assessment. Call +91 77900 42133 or email info@easycleanfacility.in to arrange one.",
+        "We price per square foot, per deployment or as a fixed monthly contract, depending on your premises and services. The exact quote follows a free site assessment. Call +91 77900 42133 or email info@ecfsindia.com to arrange one.",
       ],
     ],
   },

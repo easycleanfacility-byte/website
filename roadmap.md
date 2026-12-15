@@ -9,6 +9,6 @@
 - [x] Add shareable blog topic filters and topic-based related articles.
 - [x] Add and verify the AI Gateway maintenance adviser and published-guide recommendations.
 - [x] Store and verify enquiries submitted from the maintenance adviser.
-- [ ] Email info@easycleanfacility.in about new maintenance enquiries after the sender domain is verified.
+- [ ] Email info@ecfsindia.com about new maintenance enquiries after the sender domain is verified.
 - [ ] Replace demo testimonials and demo logos with real, approved client content when ECFS supplies it.
 - [x] Target India facility management searches and expand the existing preventive maintenance checklist.

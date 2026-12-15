@@ -344,7 +344,8 @@ describe("enquiry email notifications", () => {
         to: { address: string }[];
         replyTo: { address: string }[];
       };
-      expect(message.to[0]?.address).toBe("info@easycleanfacility.in");
+      const { emailSettings } = await import("@/server/notify");
+      expect(message.to[0]?.address).toBe(emailSettings().to[0]);
       expect(message.replyTo[0]?.address).toBe("ravi@example.com");
       expect((await listEnquiries()).find((e) => e.id === id)?.email_status).toBe("sent");
     } finally {

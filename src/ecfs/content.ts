@@ -25,7 +25,7 @@ export const company = {
   since: 2018,
   phone: "+91 77900 42133",
   tel: "+917790042133",
-  email: "info@easycleanfacility.in",
+  email: "info@ecfsindia.com",
   cin: "U74999OR2018PTC028771",
   gst: "24AAFCE0317G1Z7",
   duns: "771535881",

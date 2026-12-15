@@ -68,7 +68,7 @@ export const directoryContent: Record<
     faqs: [
       [
         "Do you serve cities that aren’t listed?",
-        "ECFS may be able to serve cities that aren’t listed, so share your city and requirements to find out. The team reviews the location, scope and staffing involved and arranges a free site assessment where a plan is practical. Call +91 77900 42133 or email info@easycleanfacility.in to start.",
+        "ECFS may be able to serve cities that aren’t listed, so share your city and requirements to find out. The team reviews the location, scope and staffing involved and arranges a free site assessment where a plan is practical. Call +91 77900 42133 or email info@ecfsindia.com to start.",
       ],
       [
         "Where are the ECFS offices located?",
@@ -80,7 +80,7 @@ export const directoryContent: Record<
       ],
       [
         "Is facility support available outside office hours?",
-        "Yes. Night, weekend and holiday shifts can be arranged under contract, and every contracted site has a named point of contact and a site supervisor. If a service issue is reported within 24 hours, ECFS re-services the area at no extra charge. For new enquiries, the team can be reached on +91 77900 42133 or at info@easycleanfacility.in.",
+        "Yes. Night, weekend and holiday shifts can be arranged under contract, and every contracted site has a named point of contact and a site supervisor. If a service issue is reported within 24 hours, ECFS re-services the area at no extra charge. For new enquiries, the team can be reached on +91 77900 42133 or at info@ecfsindia.com.",
       ],
     ],
   },
@@ -91,7 +91,7 @@ export const careersContent: PageContent = {
   overview: [
     "ECFS has delivered facility management since 2018, and the work depends on the people who turn up at each site every day. We hire for housekeeping, mechanized cleaning, pantry and front-office support, site supervision and operations roles, and each position plays a direct part in keeping a client’s premises clean, safe and running well.",
     "Every new team member is screened and background-checked, then given structured training before deployment. You are placed with a uniform and the materials needed for the job, and work alongside a site supervisor who uses daily checklists and quality audits to keep standards consistent. ECFS is registered for PF and ESIC, so statutory contributions are managed for its workforce.",
-    "Openings depend on the sites ECFS currently serves, so roles and locations change over time. To apply, email your CV to info@easycleanfacility.in with your preferred role and city, and the team will review it against current requirements.",
+    "Openings depend on the sites ECFS currently serves, so roles and locations change over time. To apply, email your CV to info@ecfsindia.com with your preferred role and city, and the team will review it against current requirements.",
   ],
   included: [
     "Housekeeping staff for offices, factories, hospitals and societies",
@@ -103,7 +103,7 @@ export const careersContent: PageContent = {
   faqs: [
     [
       "How do I apply for a job at ECFS?",
-      "Email your CV to info@easycleanfacility.in with your preferred role and city in the message. Including both details helps the team match your application to the roles needed at its current sites. Applications are reviewed against those requirements, so a clear role and location make your CV easier to place.",
+      "Email your CV to info@ecfsindia.com with your preferred role and city in the message. Including both details helps the team match your application to the roles needed at its current sites. Applications are reviewed against those requirements, so a clear role and location make your CV easier to place.",
     ],
     [
       "What training does ECFS give new staff?",
