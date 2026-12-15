@@ -237,7 +237,11 @@ export function Contact() {
                   <MapPin size={19} aria-hidden="true" />
                 </span>
                 <h3 className="mb-1.5 text-base font-bold">{title}</h3>
-                <span className="text-muted-foreground">{address}</span>
+                <span className="block text-muted-foreground">{address}</span>
+                <span className="mt-2 block text-muted-foreground">
+                  <span className="font-semibold text-foreground">Hours:</span>{" "}
+                  {company.hours.label}
+                </span>
               </address>
             ))}
           </div>

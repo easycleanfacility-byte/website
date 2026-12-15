@@ -27,6 +27,7 @@ export const keyFacts: KeyFact[] = [
   },
   { label: "Head office", value: company.head },
   { label: "Regional office", value: company.regional },
+  { label: "Office hours", value: company.hours.label },
   {
     label: "Compliance",
     value: `Registered for PF and ESIC; GST ${company.gst}; CIN ${company.cin}`,

@@ -32,6 +32,13 @@ export const company = {
   coverage: { label: "PAN India", country: "India" },
   head: "102, Dev Primi, Corporate Road, Prahladnagar, Ahmedabad, Gujarat 380051",
   regional: "EB-396, Stage 2, Laxmi Sagar, Brit Colony, Bhubaneswar, Odisha 751006",
+  /** Office hours, shown on the site and published to search engines (both offices). */
+  hours: {
+    label: "Monday–Saturday, 9:30 am – 6:30 pm",
+    days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    opens: "09:30",
+    closes: "18:30",
+  },
   /** Official social accounts, shown as icons in the footer. Add verified links only. */
   socials: [
     { label: "LinkedIn", url: "https://www.linkedin.com/company/easy-clean-facility/" },

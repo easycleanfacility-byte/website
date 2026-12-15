@@ -74,6 +74,12 @@ const address = {
   postalCode: "380051",
   addressCountry: "IN",
 };
+const openingHoursSpecification = {
+  "@type": "OpeningHoursSpecification",
+  dayOfWeek: company.hours.days,
+  opens: company.hours.opens,
+  closes: company.hours.closes,
+};
 /** Numeric headcount parsed from the published "1,200+" figure, for structured data. */
 const staffCount = Number((reportedFigures.staffDeployed.value ?? "").replace(/[^\d]/g, ""));
 const organization = {
@@ -105,6 +111,7 @@ const organization = {
     email: company.email,
     contactType: "customer service",
     areaServed: "IN",
+    hoursAvailable: openingHoursSpecification,
     availableLanguage: ["en", "hi", "gu", "or"],
   },
   ...(company.profiles.length > 0 && { sameAs: [...company.profiles] }),
@@ -154,6 +161,7 @@ const business = {
   telephone: company.tel,
   email: company.email,
   address,
+  openingHoursSpecification,
   areaServed: coverageArea,
   parentOrganization: { "@id": organizationId },
 };
@@ -173,6 +181,7 @@ const regionalBusiness = {
     postalCode: "751006",
     addressCountry: "IN",
   },
+  openingHoursSpecification,
   areaServed: { "@type": "State", name: "Odisha" },
   parentOrganization: { "@id": organizationId },
 };

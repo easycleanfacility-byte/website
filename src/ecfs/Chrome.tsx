@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import {
   ArrowUpRight,
+  Clock3,
   Facebook,
   Instagram,
   Linkedin,
@@ -147,6 +148,10 @@ export function Footer() {
               <span className="flex gap-2">
                 <MapPin size={15} className="mt-1 shrink-0 text-accent-on-ink" aria-hidden="true" />
                 {company.head}
+              </span>
+              <span className="flex gap-2">
+                <Clock3 size={15} className="mt-1 shrink-0 text-accent-on-ink" aria-hidden="true" />
+                {company.hours.label}
               </span>
             </address>
           </div>
